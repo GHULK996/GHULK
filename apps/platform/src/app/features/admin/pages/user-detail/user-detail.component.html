@@ -1,0 +1,1196 @@
+<div class="flex flex-col gap-6">
+
+  <!-- Back navigation -->
+  <div>
+    <a routerLink="/admin/users"
+       class="inline-flex items-center gap-1.5 text-sm font-medium"
+       style="color: var(--color-muted)">
+      <span class="pi pi-arrow-left text-xs"></span>
+      Back to Users
+    </a>
+  </div>
+
+  @if (loading()) {
+    <p-skeleton height="80px" borderRadius="8px" />
+    <p-skeleton height="120px" borderRadius="8px" />
+    <p-skeleton height="300px" borderRadius="8px" />
+  }
+
+  @else if (error()) {
+    <p-message severity="error">{{ error() }}</p-message>
+  }
+
+  @else if (user()) {
+
+    <!-- Profile header -->
+    <div class="flex items-center justify-between gap-4 flex-wrap">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 rounded-full flex items-center justify-center font-bold text-xl text-white shrink-0"
+             style="background: var(--color-brand)">
+          {{ userInitials }}
+        </div>
+        <div>
+          <div class="text-xl font-bold" style="color: var(--color-text)">
+            {{ user()!.firstName }} {{ user()!.lastName }}
+          </div>
+          <div class="text-sm" style="color: var(--color-muted)">&#64;{{ user()!.username }}</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="text-xs font-semibold px-3 py-1 rounded-full"
+              [class.active]="user()!.status === 'ACTIVE'"
+              [class.pending]="user()!.status === 'PENDING'"
+              [class.rejected]="user()!.status === 'REJECTED'"
+              style="border: 1px solid currentColor">
+          {{ user()!.status }}
+        </span>
+        <p-button icon="pi pi-file" label="Generate Bank Statement" severity="secondary" size="small" />
+        <p-button icon="pi pi-pencil" label="Edit Profile" size="small" (onClick)="openEditProfile()" />
+      </div>
+    </div>
+
+    <!-- 4-col stat row: counts -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div class="card p-5">
+        <div class="text-xs font-medium mb-3" style="color: var(--color-muted)">Accounts</div>
+        <div class="text-3xl font-bold mb-1" style="color: var(--color-text)">{{ accounts().length }}</div>
+        <div class="text-xs" style="color: var(--color-muted)">Total Accounts</div>
+      </div>
+      <div class="card p-5">
+        <div class="text-xs font-medium mb-3" style="color: var(--color-muted)">Investments</div>
+        <div class="text-3xl font-bold mb-1" style="color: var(--color-text)">
+          {{ activeInvestmentCount }}
+        </div>
+        <div class="text-xs" style="color: var(--color-muted)">Active Investments</div>
+      </div>
+      <div class="card p-5">
+        <div class="text-xs font-medium mb-3" style="color: var(--color-muted)">Active Loans</div>
+        <div class="text-3xl font-bold mb-1" style="color: var(--color-text)">0</div>
+      </div>
+      <div class="card p-5">
+        <div class="text-xs font-medium mb-3" style="color: var(--color-muted)">Investment Range</div>
+        <div class="text-base font-bold" style="color: var(--color-text)">N/A</div>
+      </div>
+    </div>
+
+    <!-- 3-col balance row -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="card p-5">
+        <div class="text-xs font-medium mb-3" style="color: var(--color-muted)">Total Balance (USD)</div>
+        <div class="text-3xl font-bold" style="color: var(--color-text)">
+          {{ formatBalance(usdTotal, 'USD') }}
+        </div>
+      </div>
+      <div class="card p-5">
+        <div class="text-xs font-medium mb-3" style="color: var(--color-muted)">Total Balance (EUR)</div>
+        <div class="text-3xl font-bold" style="color: var(--color-text)">
+          {{ formatBalance(eurTotal, 'EUR') }}
+        </div>
+      </div>
+      <div class="card p-5">
+        <div class="text-xs font-medium mb-3" style="color: var(--color-muted)">Crypto Holdings (USD)</div>
+        <div class="text-3xl font-bold" style="color: var(--color-text)">
+          {{ formatBalance(cryptoTotalFiat, 'USD') }}
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-col returns row -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div class="card p-5">
+        <div class="text-xs font-medium mb-3" style="color: var(--color-muted)">Monthly Returns (USD)</div>
+        <div class="text-lg font-bold" style="color: var(--color-success)">$0.00</div>
+        <div class="text-xs mt-1" style="color: var(--color-muted)">Rate</div>
+      </div>
+      <div class="card p-5">
+        <div class="text-xs font-medium mb-3" style="color: var(--color-muted)">Yearly Returns (USD)</div>
+        <div class="text-lg font-bold" style="color: var(--color-success)">$0.00</div>
+        <div class="text-xs mt-1" style="color: var(--color-muted)">Rate</div>
+      </div>
+      <div class="card p-5">
+        <div class="text-xs font-medium mb-3" style="color: var(--color-muted)">Monthly Returns (EUR)</div>
+        <div class="text-lg font-bold" style="color: var(--color-success)">€0.00</div>
+        <div class="text-xs mt-1" style="color: var(--color-muted)">Rate</div>
+      </div>
+      <div class="card p-5">
+        <div class="text-xs font-medium mb-3" style="color: var(--color-muted)">Yearly Returns (EUR)</div>
+        <div class="text-lg font-bold" style="color: var(--color-success)">€0.00</div>
+        <div class="text-xs mt-1" style="color: var(--color-muted)">Rate</div>
+      </div>
+    </div>
+
+    <!-- Info bar -->
+    <div class="card p-5">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div>
+          <div class="text-xs font-medium mb-1" style="color: var(--color-muted)">Contact Information</div>
+          <div class="text-sm font-medium" style="color: var(--color-text)">{{ user()!.email }}</div>
+        </div>
+        <div>
+          <div class="text-xs font-medium mb-1" style="color: var(--color-muted)">Registration Date</div>
+          <div class="text-sm font-semibold" style="color: var(--color-text)">
+            {{ user()!.createdAt | date:'MMM d, y' }}
+          </div>
+        </div>
+        <div>
+          <div class="text-xs font-medium mb-1" style="color: var(--color-muted)">Passkey</div>
+          <div class="text-sm font-semibold" style="color: var(--color-text)">
+            {{ user()!.passkey ?? '—' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab navigation -->
+    <div>
+      <div class="flex items-center gap-0 border-b overflow-x-auto" style="border-color: var(--color-border)">
+        @for (tab of [
+          { id: 'accounts',    label: 'Accounts',           icon: 'pi-credit-card'   },
+          { id: 'investments', label: 'Investments',         icon: 'pi-chart-line'    },
+          { id: 'interest',    label: 'Interest',            icon: 'pi-percentage'    },
+          { id: 'topup',       label: 'Top-up Requests',    icon: 'pi-plus-circle'   },
+          { id: 'transfers',   label: 'Transfer Requests',  icon: 'pi-arrows-alt'    },
+          { id: 'payment',     label: 'Payment Details',    icon: 'pi-wallet'        },
+          { id: 'legal',       label: 'Legal',              icon: 'pi-shield'        }
+        ]; track tab.id) {
+          <button
+            class="flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap"
+            [style.border-color]="activeTab() === tab.id ? 'var(--color-brand)' : 'transparent'"
+            [style.color]="activeTab() === tab.id ? 'var(--color-brand)' : 'var(--color-muted)'"
+            (click)="activeTab.set(tab.id)"
+          >
+            <span class="pi {{ tab.icon }} text-sm"></span>
+            {{ tab.label }}
+          </button>
+        }
+      </div>
+
+      <!-- ── ACCOUNTS TAB ────────────────────────────────────────────── -->
+      @if (activeTab() === 'accounts') {
+        <div class="card overflow-hidden mt-4">
+          <div class="flex items-center justify-between p-4 border-b" style="border-color: var(--color-border)">
+            <span class="font-semibold text-base" style="color: var(--color-text)">Client Accounts</span>
+            <p-button
+              label="Create Account"
+              icon="pi pi-plus"
+              size="small"
+              (onClick)="openCreateDialog()"
+            />
+          </div>
+
+          @if (accounts().length === 0) {
+            <div class="text-center py-10" style="color: var(--color-muted)">
+              <span class="pi pi-credit-card text-4xl block mb-2" style="color: var(--color-border)"></span>
+              <p class="text-sm">{{ 'adminUserDetail.noAccounts' | translate }}</p>
+            </div>
+          } @else {
+            <div class="overflow-x-auto">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ACCOUNT NUMBER</th>
+                    <th>TYPE</th>
+                    <th>CURRENCY</th>
+                    <th style="text-align: right">BALANCE</th>
+                    <th>STATUS</th>
+                    <th>CREATED</th>
+                    <th>ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (account of accounts(); track account.id) {
+                    <tr
+                      [class.opacity-50]="actionLoading()?.startsWith(account.id)"
+                      [class.pointer-events-none]="actionLoading()?.startsWith(account.id)"
+                    >
+                      <td style="font-weight: 500">{{ account.name }}</td>
+                      <td style="color: var(--color-muted)">{{ typeLabel(account.type) }}</td>
+                      <td>
+                        @if (account.cryptoToken) {
+                          <span class="font-semibold text-xs px-2 py-0.5 rounded"
+                                style="background: #fef3c7; color: var(--color-warning)">
+                            {{ account.cryptoToken }}
+                          </span>
+                        } @else {
+                          <span class="font-semibold text-xs px-2 py-0.5 rounded"
+                                style="background: #f1f5f9; color: var(--color-muted)">
+                            {{ account.currency }}
+                          </span>
+                        }
+                      </td>
+                      <td style="text-align: right; font-weight: 600">
+                        {{ formatCryptoBalance(account) }}
+                        @if (account.cryptoToken) {
+                          @if (getCryptoFiatValue(account.cryptoToken, account.balance); as fiatVal) {
+                            <div class="text-xs font-normal" style="color: var(--color-muted)">≈ {{ fiatVal }}</div>
+                          }
+                        }
+                      </td>
+                      <td>
+                        <span class="status-dot text-xs"
+                              [class.active]="account.isActive"
+                              [class.inactive]="!account.isActive">
+                          {{ account.isActive ? 'Active' : 'Inactive' }}
+                        </span>
+                      </td>
+                      <td style="color: var(--color-muted)">{{ account.createdAt | date:'MMM d, y' }}</td>
+                      <td>
+                        <div class="flex items-center gap-1">
+                          <p-button icon="pi pi-pencil" severity="secondary" size="small" [outlined]="true"
+                            [title]="'adminUserDetail.editAccount' | translate" (onClick)="openEditDialog(account)" />
+                          <p-button icon="pi pi-arrow-circle-up" severity="secondary" size="small" [outlined]="true"
+                            title="Top Up" (onClick)="openTopUpDialog(account)" />
+                          <p-button icon="pi pi-list" severity="secondary" size="small" [outlined]="true"
+                            [title]="'adminUserDetail.viewTransactions' | translate" (onClick)="viewTransactions(account)" />
+                          @if (!account.isPriority) {
+                            <p-button icon="pi pi-star" severity="secondary" size="small" [outlined]="true"
+                              [loading]="actionLoading() === account.id + '-priority'"
+                              [title]="'accounts.card.setPriority' | translate" (onClick)="setPriority(account)" />
+                          }
+                          <p-button
+                            [icon]="account.isActive ? 'pi pi-pause' : 'pi pi-play'"
+                            severity="secondary" size="small" [outlined]="true"
+                            [loading]="actionLoading() === account.id + '-toggle'"
+                            [title]="(account.isActive ? 'accounts.card.deactivate' : 'accounts.card.activate') | translate"
+                            (onClick)="toggleActive(account)" />
+                          <p-button icon="pi pi-trash" severity="danger" size="small" [outlined]="true"
+                            [loading]="actionLoading() === account.id + '-delete'"
+                            (onClick)="deleteAccount(account)" />
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+
+        <!-- Transactions panel (inline, below accounts table) -->
+        @if (selectedAccount()) {
+          <div class="card overflow-hidden mt-4" style="border-color: var(--color-brand);">
+            <div class="flex items-center justify-between p-4 border-b" style="border-color: var(--color-border)">
+              <div>
+                <span class="font-semibold text-base" style="color: var(--color-text)">
+                  {{ 'adminUserDetail.transactionsFor' | translate : { name: selectedAccount()!.name } }}
+                </span>
+                <div class="text-xs mt-0.5" style="color: var(--color-muted)">
+                  {{ formatCryptoBalance(selectedAccount()!) }}
+                  @if (selectedAccount()!.cryptoToken) {
+                    @if (getCryptoFiatValue(selectedAccount()!.cryptoToken!, selectedAccount()!.balance); as fiatVal) {
+                      <span> ≈ {{ fiatVal }}</span>
+                    }
+                  }
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                @if (selectedAccount()!.isActive) {
+                  <p-button
+                    [label]="'accounts.detail.addTransaction' | translate"
+                    icon="pi pi-plus"
+                    size="small"
+                    (onClick)="openTxDialog()"
+                  />
+                }
+                <p-button icon="pi pi-times" severity="secondary" [outlined]="true" size="small" (onClick)="closeTransactions()" />
+              </div>
+            </div>
+
+            @if (txPanelLoading()) {
+              <div class="p-4 flex flex-col gap-2">
+                @for (i of [1,2,3]; track i) {
+                  <p-skeleton height="44px" borderRadius="8px" />
+                }
+              </div>
+            } @else if (transactions().length === 0) {
+              <div class="text-center py-8" style="color: var(--color-muted)">
+                <p class="text-sm">{{ 'accounts.detail.noTransactions' | translate }}</p>
+              </div>
+            } @else {
+              <div class="overflow-x-auto">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>{{ 'accounts.detail.colDate' | translate }}</th>
+                      <th>{{ 'accounts.detail.colType' | translate }}</th>
+                      <th>{{ 'accounts.detail.colDescription' | translate }}</th>
+                      <th style="text-align: right">{{ 'accounts.detail.colAmount' | translate }}</th>
+                      <th style="text-align: right">{{ 'accounts.detail.colBalanceAfter' | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (tx of transactions(); track tx.id) {
+                      <tr>
+                        <td style="color: var(--color-muted)">{{ tx.date | date:'MMM d, y, h:mm a' }}</td>
+                        <td>
+                          <span class="text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded"
+                            [style.background]="tx.type === 'DEPOSIT' ? 'var(--color-success-light)' : tx.type === 'WITHDRAWAL' ? 'var(--color-danger-light)' : 'var(--color-brand-light)'"
+                            [style.color]="tx.type === 'DEPOSIT' ? 'var(--color-success)' : tx.type === 'WITHDRAWAL' ? 'var(--color-danger)' : 'var(--color-brand)'"
+                          >{{ tx.type }}</span>
+                        </td>
+                        <td style="color: var(--color-muted)">{{ tx.description ?? '—' }}</td>
+                        <td style="text-align: right; font-weight: 600"
+                            [style.color]="tx.type === 'DEPOSIT' ? 'var(--color-success)' : 'var(--color-danger)'">
+                          @if (selectedAccount()!.cryptoToken) {
+                            {{ tx.type === 'DEPOSIT' ? '+' : '-' }}{{ cryptoService.formatTokenAmount(tx.amount, selectedAccount()!.cryptoToken!) }} {{ selectedAccount()!.cryptoToken }}
+                          } @else {
+                            {{ tx.type === 'DEPOSIT' ? '+' : '-' }}{{ formatBalance(tx.amount, selectedAccount()!.currency) }}
+                          }
+                        </td>
+                        <td style="text-align: right; font-family: monospace; color: var(--color-text)">
+                          @if (selectedAccount()!.cryptoToken) {
+                            {{ cryptoService.formatTokenAmount(tx.balanceAfter, selectedAccount()!.cryptoToken!) }} {{ selectedAccount()!.cryptoToken }}
+                          } @else {
+                            {{ formatBalance(tx.balanceAfter, selectedAccount()!.currency) }}
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Pagination -->
+              @if (txTotalPages > 1) {
+                <div class="flex items-center justify-between p-4 border-t" style="border-color: var(--color-border)">
+                  <div class="text-xs" style="color: var(--color-muted)">
+                    Showing {{ (txPage() - 1) * txLimit + 1 }}–{{ txPage() * txLimit > txTotal() ? txTotal() : txPage() * txLimit }} of {{ txTotal() }}
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <p-button icon="pi pi-chevron-left" severity="secondary" size="small" [outlined]="true"
+                      [disabled]="txPage() <= 1" (onClick)="loadTransactions(txPage() - 1)" />
+                    <span class="text-xs font-medium px-2" style="color: var(--color-text)">
+                      {{ txPage() }} / {{ txTotalPages }}
+                    </span>
+                    <p-button icon="pi pi-chevron-right" severity="secondary" size="small" [outlined]="true"
+                      [disabled]="txPage() >= txTotalPages" (onClick)="loadTransactions(txPage() + 1)" />
+                  </div>
+                </div>
+              }
+            }
+          </div>
+        }
+      }
+
+      <!-- ── INVESTMENTS TAB ─────────────────────────────────────────── -->
+      @if (activeTab() === 'investments') {
+        <div class="card overflow-hidden mt-4">
+          <div class="flex items-center justify-between p-4 border-b" style="border-color: var(--color-border)">
+            <span class="font-semibold text-base" style="color: var(--color-text)">Investment Offers</span>
+            <div class="flex items-center gap-2">
+              <p-button icon="pi pi-refresh" severity="secondary" [outlined]="true" size="small"
+                [loading]="investmentsLoading()" (onClick)="loadInvestments()" />
+              <p-button label="Create Offer" icon="pi pi-plus" size="small"
+                (onClick)="openCreateInvestment()" />
+            </div>
+          </div>
+
+          @if (investmentsLoading()) {
+            <div class="p-4 flex flex-col gap-2">
+              @for (i of [1,2,3]; track i) {
+                <p-skeleton height="44px" borderRadius="8px" />
+              }
+            </div>
+          } @else if (investmentsList().length === 0) {
+            <div class="text-center py-10" style="color: var(--color-muted)">
+              <span class="pi pi-chart-line text-3xl block mb-2" style="color: var(--color-border)"></span>
+              <p class="text-sm">No investment offers for this user.</p>
+              <p-button label="Create First Offer" icon="pi pi-plus" size="small" class="mt-3"
+                (onClick)="openCreateInvestment()" />
+            </div>
+          } @else {
+            <div class="overflow-x-auto">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>TITLE</th>
+                    <th style="text-align: right">AMOUNT</th>
+                    <th>PERIOD</th>
+                    <th>ROI</th>
+                    <th style="text-align: right">RETURN</th>
+                    <th>STATUS</th>
+                    <th>PROGRESS</th>
+                    <th>ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (inv of investmentsList(); track inv.id) {
+                    <tr
+                      [class.opacity-50]="investmentActionLoading()?.startsWith(inv.id)"
+                      [class.pointer-events-none]="investmentActionLoading()?.startsWith(inv.id)"
+                    >
+                      <td>
+                        <div style="font-weight: 500">{{ inv.title ?? 'Investment' }}</div>
+                        @if (inv.sourceAccountName) {
+                          <div class="text-xs" style="color: var(--color-muted)">{{ inv.sourceAccountName }}</div>
+                        }
+                      </td>
+                      <td style="text-align: right; font-weight: 600">{{ formatCurrency(inv.amount) }}</td>
+                      <td style="color: var(--color-muted)">{{ inv.periodDays }} days</td>
+                      <td>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded"
+                              style="background: var(--color-success-light); color: var(--color-success)">
+                          {{ inv.roiPercentage }}%
+                        </span>
+                      </td>
+                      <td style="text-align: right; font-weight: 600; color: var(--color-success)">
+                        +{{ formatCurrency(inv.expectedReturn) }}
+                      </td>
+                      <td>
+                        <span class="status-dot text-xs" [class]="investmentStatusClass(inv.status)">
+                          {{ investmentStatusLabel(inv.status) }}
+                        </span>
+                      </td>
+                      <td>
+                        @if (inv.status === 'ACTIVE') {
+                          <div class="flex items-center gap-2">
+                            <div class="w-16 rounded-full h-1.5" style="background: var(--color-border);">
+                              <div class="h-1.5 rounded-full" style="background: var(--color-brand);"
+                                   [style.width.%]="investmentProgress(inv)"></div>
+                            </div>
+                            <span class="text-xs" style="color: var(--color-muted)">{{ investmentProgress(inv) }}%</span>
+                          </div>
+                        } @else {
+                          <span class="text-xs" style="color: var(--color-muted)">—</span>
+                        }
+                      </td>
+                      <td>
+                        <div class="flex items-center gap-1">
+                          @if (inv.status === 'OFFERED') {
+                            <p-button icon="pi pi-times" severity="danger" size="small" [outlined]="true"
+                              title="Cancel Offer"
+                              [loading]="investmentActionLoading() === inv.id + '-cancel'"
+                              (onClick)="cancelInvestment(inv)" />
+                          }
+                          @if (inv.status === 'ACTIVE') {
+                            <p-button icon="pi pi-check" severity="success" size="small" [outlined]="true"
+                              title="Complete & Pay Out"
+                              [loading]="investmentActionLoading() === inv.id + '-complete'"
+                              (onClick)="completeInvestment(inv)" />
+                          }
+                          @if (inv.status !== 'ACTIVE') {
+                            <p-button icon="pi pi-trash" severity="danger" size="small" [outlined]="true"
+                              title="Delete"
+                              [loading]="investmentActionLoading() === inv.id + '-delete'"
+                              (onClick)="deleteInvestment(inv)" />
+                          }
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ── TOP-UP REQUESTS TAB ────────────────────────────────────── -->
+      @if (activeTab() === 'topup') {
+        <div class="card overflow-hidden mt-4">
+          <div class="flex items-center justify-between p-4 border-b" style="border-color: var(--color-border)">
+            <span class="font-semibold text-base" style="color: var(--color-text)">{{ 'admin.topup.title' | translate }}</span>
+            <p-button icon="pi pi-refresh" severity="secondary" [outlined]="true" size="small"
+              [loading]="topUpLoading()" (onClick)="loadTopUpRequests()" />
+          </div>
+
+          @if (topUpLoading()) {
+            <div class="p-4 flex flex-col gap-2">
+              @for (i of [1,2,3]; track i) {
+                <p-skeleton height="44px" borderRadius="8px" />
+              }
+            </div>
+          } @else if (topUpRequests().length === 0) {
+            <div class="text-center py-10" style="color: var(--color-muted)">
+              <span class="pi pi-inbox text-3xl block mb-2" style="color: var(--color-border)"></span>
+              <p class="text-sm">{{ 'admin.topup.empty' | translate }}</p>
+            </div>
+          } @else {
+            <div class="overflow-x-auto">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>{{ 'admin.topup.colAccount' | translate }}</th>
+                    <th>{{ 'admin.topup.colAmount' | translate }}</th>
+                    <th>{{ 'admin.topup.colNote' | translate }}</th>
+                    <th>{{ 'admin.topup.colRequested' | translate }}</th>
+                    <th>{{ 'admin.topup.colStatus' | translate }}</th>
+                    <th>{{ 'admin.topup.colActions' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (req of topUpRequests(); track req.id) {
+                    <tr
+                      [class.opacity-50]="topUpActionLoading()?.startsWith(req.id)"
+                      [class.pointer-events-none]="topUpActionLoading()?.startsWith(req.id)"
+                    >
+                      <td style="font-weight: 500">{{ req.accountName }}</td>
+                      <td style="font-weight: 600">
+                        {{ formatRequestAmount(req.amount, req.cryptoToken) }}
+                        @if (req.cryptoToken) {
+                          @if (getCryptoFiatValue(req.cryptoToken, req.amount); as fiatVal) {
+                            <div class="text-xs font-normal" style="color: var(--color-muted)">≈ {{ fiatVal }}</div>
+                          }
+                        }
+                      </td>
+                      <td style="color: var(--color-muted)">{{ req.note ?? '—' }}</td>
+                      <td style="color: var(--color-muted)">{{ req.requestedAt | date:'MMM d, y' }}</td>
+                      <td>
+                        <span class="status-dot text-xs" [class]="topUpStatusClass(req.status)">{{ req.status }}</span>
+                      </td>
+                      <td>
+                        @if (req.status === 'PENDING') {
+                          <div class="flex items-center gap-2">
+                            <p-button
+                              [label]="'admin.topup.approveButton' | translate"
+                              severity="success" size="small"
+                              [loading]="topUpActionLoading() === req.id + '-approve'"
+                              (onClick)="approveTopUp(req)" />
+                            <p-button
+                              [label]="'admin.topup.rejectButton' | translate"
+                              severity="danger" size="small" [outlined]="true"
+                              [disabled]="!!topUpActionLoading()"
+                              (onClick)="rejectTopUp(req)" />
+                          </div>
+                        } @else {
+                          <span class="text-xs" style="color: var(--color-muted)">—</span>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ── PAYMENT DETAILS TAB ──────────────────────────────────── -->
+      @if (activeTab() === 'payment') {
+        <div class="card mt-4">
+          @if (settingsLoading()) {
+            <div class="p-6 flex flex-col gap-3">
+              @for (i of [1,2,3,4]; track i) {
+                <p-skeleton height="44px" borderRadius="8px" />
+              }
+            </div>
+          } @else {
+            <div class="p-6">
+              <div class="flex items-center justify-between mb-6">
+                <div>
+                  <h3 class="text-base font-semibold" style="color: var(--color-text)">Payment Details</h3>
+                  <p class="text-xs mt-1" style="color: var(--color-muted)">Configure bank transfer and crypto payment details shown to users</p>
+                </div>
+                <p-button label="Save" icon="pi pi-check" size="small" [loading]="settingsSaving()" (onClick)="saveSettings()" />
+              </div>
+
+              <!-- Min top-up amount -->
+              <div class="mb-6">
+                <label for="settings-min-amount" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Minimum Top-Up Amount</label>
+                <p-inputNumber
+                  inputId="settings-min-amount"
+                  [ngModel]="editSettings().topUpMinAmount ?? 1000"
+                  (ngModelChange)="updateSettingsField('topUpMinAmount', $event)"
+                  mode="currency" currency="USD" locale="en-US"
+                  [minFractionDigits]="2"
+                  inputStyleClass="w-full"
+                />
+              </div>
+
+              <!-- Bank Transfer Section -->
+              <div class="mb-6">
+                <h4 class="text-sm font-semibold mb-3" style="color: var(--color-text)">
+                  <span class="pi pi-building-columns mr-2"></span>Bank Transfer Details
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="settings-iban" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">IBAN</label>
+                    <input pInputText id="settings-iban" class="w-full" [ngModel]="editSettings().bankIban ?? ''"
+                      (ngModelChange)="updateSettingsField('bankIban', $event)" placeholder="e.g. DE89370400440532013000" />
+                  </div>
+                  <div>
+                    <label for="settings-bic" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">BIC / SWIFT</label>
+                    <input pInputText id="settings-bic" class="w-full" [ngModel]="editSettings().bankBic ?? ''"
+                      (ngModelChange)="updateSettingsField('bankBic', $event)" placeholder="e.g. COBADEFFXXX" />
+                  </div>
+                  <div>
+                    <label for="settings-beneficiary" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Beneficiary Name</label>
+                    <input pInputText id="settings-beneficiary" class="w-full" [ngModel]="editSettings().bankBeneficiaryName ?? ''"
+                      (ngModelChange)="updateSettingsField('bankBeneficiaryName', $event)" />
+                  </div>
+                  <div>
+                    <label for="settings-reference" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Reference</label>
+                    <input pInputText id="settings-reference" class="w-full" [ngModel]="editSettings().bankReference ?? ''"
+                      (ngModelChange)="updateSettingsField('bankReference', $event)" />
+                  </div>
+                  <div>
+                    <label for="settings-bankname" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Bank Name</label>
+                    <input pInputText id="settings-bankname" class="w-full" [ngModel]="editSettings().bankName ?? ''"
+                      (ngModelChange)="updateSettingsField('bankName', $event)" />
+                  </div>
+                  <div>
+                    <label for="settings-bankaddr" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Bank Address</label>
+                    <input pInputText id="settings-bankaddr" class="w-full" [ngModel]="editSettings().bankAddress ?? ''"
+                      (ngModelChange)="updateSettingsField('bankAddress', $event)" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Crypto Section -->
+              <div class="mb-6">
+                <h4 class="text-sm font-semibold mb-3" style="color: var(--color-text)">
+                  <span class="pi pi-bitcoin mr-2"></span>Crypto Details
+                </h4>
+                <div>
+                  <label for="settings-crypto" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Wallet Address</label>
+                  <input pInputText id="settings-crypto" class="w-full" [ngModel]="editSettings().cryptoWalletAddress ?? ''"
+                    (ngModelChange)="updateSettingsField('cryptoWalletAddress', $event)" placeholder="e.g. 0x..." />
+                </div>
+              </div>
+
+              <!-- Client Address -->
+              <div>
+                <h4 class="text-sm font-semibold mb-3" style="color: var(--color-text)">
+                  <span class="pi pi-map-marker mr-2"></span>Client Address
+                </h4>
+                <div>
+                  <label for="settings-clientaddr" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Address</label>
+                  <input pInputText id="settings-clientaddr" class="w-full" [ngModel]="editSettings().clientAddress ?? ''"
+                    (ngModelChange)="updateSettingsField('clientAddress', $event)" />
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ── TRANSFER REQUESTS TAB ──────────────────────────────────── -->
+      @if (activeTab() === 'transfers') {
+        <div class="card overflow-hidden mt-4">
+          <div class="flex items-center justify-between p-4 border-b" style="border-color: var(--color-border)">
+            <span class="font-semibold text-base" style="color: var(--color-text)">Transfer Requests</span>
+            <p-button icon="pi pi-refresh" severity="secondary" [outlined]="true" size="small"
+              [loading]="transferLoading()" (onClick)="loadTransferRequests()" />
+          </div>
+
+          @if (transferLoading()) {
+            <div class="p-4 flex flex-col gap-2">
+              @for (i of [1,2,3]; track i) {
+                <p-skeleton height="44px" borderRadius="8px" />
+              }
+            </div>
+          } @else if (transferRequests().length === 0) {
+            <div class="text-center py-10" style="color: var(--color-muted)">
+              <span class="pi pi-inbox text-3xl block mb-2" style="color: var(--color-border)"></span>
+              <p class="text-sm">No transfer requests found.</p>
+            </div>
+          } @else {
+            <div class="overflow-x-auto">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>TYPE</th>
+                    <th>FROM ACCOUNT</th>
+                    <th>DESTINATION</th>
+                    <th style="text-align: right">AMOUNT</th>
+                    <th>REQUESTED</th>
+                    <th>STATUS</th>
+                    <th>ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (req of transferRequests(); track req.id) {
+                    <tr
+                      [class.opacity-50]="transferActionLoading()?.startsWith(req.id)"
+                      [class.pointer-events-none]="transferActionLoading()?.startsWith(req.id)"
+                    >
+                      <td>
+                        <span class="text-xs font-semibold uppercase tracking-wide px-2 py-0.5 rounded"
+                          [style.background]="req.type === 'INTERNAL' ? 'var(--color-brand-light)' : req.type === 'EXTERNAL_BANK' ? '#f0fdf4' : '#fef3c7'"
+                          [style.color]="req.type === 'INTERNAL' ? 'var(--color-brand)' : req.type === 'EXTERNAL_BANK' ? 'var(--color-success)' : 'var(--color-warning)'"
+                        >{{ transferTypeLabel(req.type) }}</span>
+                      </td>
+                      <td style="font-weight: 500">{{ req.accountName }}</td>
+                      <td style="color: var(--color-muted)">{{ transferDestination(req) }}</td>
+                      <td style="text-align: right; font-weight: 600">
+                        {{ formatRequestAmount(req.amount, req.cryptoToken) }}
+                        @if (req.cryptoToken) {
+                          @if (getCryptoFiatValue(req.cryptoToken, req.amount); as fiatVal) {
+                            <div class="text-xs font-normal" style="color: var(--color-muted)">≈ {{ fiatVal }}</div>
+                          }
+                        }
+                      </td>
+                      <td style="color: var(--color-muted)">{{ req.requestedAt | date:'MMM d, y' }}</td>
+                      <td>
+                        <span class="status-dot text-xs" [class]="topUpStatusClass(req.status)">{{ req.status }}</span>
+                      </td>
+                      <td>
+                        @if (req.status === 'PENDING') {
+                          <div class="flex items-center gap-2">
+                            <p-button
+                              label="Approve"
+                              severity="success" size="small"
+                              [loading]="transferActionLoading() === req.id + '-approve'"
+                              (onClick)="approveTransfer(req)" />
+                            <p-button
+                              label="Reject"
+                              severity="danger" size="small" [outlined]="true"
+                              [disabled]="!!transferActionLoading()"
+                              (onClick)="rejectTransfer(req)" />
+                          </div>
+                        } @else {
+                          <span class="text-xs" style="color: var(--color-muted)">—</span>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ── INTEREST TAB ──────────────────────────────────────────────── -->
+      @if (activeTab() === 'interest') {
+        <div class="card overflow-hidden mt-4">
+          <div class="flex items-center justify-between p-4 border-b" style="border-color: var(--color-border)">
+            <span class="font-semibold text-base" style="color: var(--color-text)">Interest Rules</span>
+            <div class="flex items-center gap-2">
+              <p-button icon="pi pi-refresh" severity="secondary" [outlined]="true" size="small"
+                [loading]="interestLoading()" (onClick)="loadInterestRules()" />
+              <p-button label="Create Rule" icon="pi pi-plus" size="small"
+                (onClick)="openCreateInterest()" />
+            </div>
+          </div>
+
+          @if (interestLoading()) {
+            <div class="p-4 flex flex-col gap-2">
+              @for (i of [1,2,3]; track i) {
+                <p-skeleton height="44px" borderRadius="8px" />
+              }
+            </div>
+          } @else if (interestRules().length === 0) {
+            <div class="text-center py-10" style="color: var(--color-muted)">
+              <span class="pi pi-percentage text-3xl block mb-2" style="color: var(--color-border)"></span>
+              <p class="text-sm">No interest rules for this user.</p>
+              <p-button label="Create First Rule" icon="pi pi-plus" size="small" class="mt-3"
+                (onClick)="openCreateInterest()" />
+            </div>
+          } @else {
+            <div class="overflow-x-auto">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ACCOUNT</th>
+                    <th>TYPE</th>
+                    <th>CURRENCY</th>
+                    <th style="text-align: right">MONTHLY RATE</th>
+                    <th>STATUS</th>
+                    <th>CREATED</th>
+                    <th>ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (rule of interestRules(); track rule.id) {
+                    <tr
+                      [class.opacity-50]="interestActionLoading() === rule.id"
+                      [class.pointer-events-none]="interestActionLoading() === rule.id"
+                    >
+                      <td style="font-weight: 500">{{ rule.accountName }}</td>
+                      <td style="color: var(--color-muted)">{{ rule.accountType }}</td>
+                      <td style="color: var(--color-muted)">{{ rule.currency }}</td>
+                      <td style="text-align: right">
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded"
+                              style="background: var(--color-brand-light); color: var(--color-brand)">
+                          {{ rule.monthlyRate }}%
+                        </span>
+                      </td>
+                      <td>
+                        <span class="status-dot text-xs" [class]="rule.isActive ? 'active' : 'inactive'">
+                          {{ rule.isActive ? 'Active' : 'Inactive' }}
+                        </span>
+                      </td>
+                      <td style="color: var(--color-muted)">{{ rule.createdAt | date:'MMM d, y' }}</td>
+                      <td>
+                        <div class="flex items-center gap-1">
+                          <p-button icon="pi pi-pencil" severity="secondary" size="small" [outlined]="true"
+                            title="Edit"
+                            (onClick)="openEditInterest(rule)" />
+                          <p-button [icon]="rule.isActive ? 'pi pi-pause' : 'pi pi-play'"
+                            [severity]="rule.isActive ? 'warn' : 'success'" size="small" [outlined]="true"
+                            [title]="rule.isActive ? 'Deactivate' : 'Activate'"
+                            [loading]="interestActionLoading() === rule.id"
+                            (onClick)="toggleInterestActive(rule)" />
+                          <p-button icon="pi pi-trash" severity="danger" size="small" [outlined]="true"
+                            title="Delete"
+                            [loading]="interestActionLoading() === rule.id"
+                            (onClick)="deleteInterestRule(rule)" />
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ── LEGAL TAB (placeholder) ──────────────────────────────────── -->
+      @if (activeTab() === 'legal') {
+        <div class="card mt-4">
+          <div class="text-center py-16" style="color: var(--color-muted)">
+            <span class="pi pi-clock text-4xl block mb-3" style="color: var(--color-border)"></span>
+            <p class="text-sm font-medium">Coming soon</p>
+          </div>
+        </div>
+      }
+    </div>
+
+  }
+</div>
+
+<!-- Shared dialogs -->
+<app-account-form
+  [(visible)]="accountFormVisible"
+  [account]="accountFormAccount()"
+  [loading]="accountFormLoading()"
+  (submitted)="submitAccountForm($event)"
+/>
+
+<app-transaction-form
+  #txForm
+  [loading]="txLoading()"
+  (submitted)="submitTransaction($event)"
+/>
+
+<!-- Create Investment Dialog -->
+<p-dialog
+  header="Create Investment Offer"
+  [(visible)]="createInvestmentVisible"
+  [modal]="true"
+  [style]="{ width: '480px' }"
+  [closable]="!createInvestmentLoading()"
+>
+  <div class="flex flex-col gap-4">
+    <div>
+      <label for="inv-title" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Title (optional)</label>
+      <input pInputText id="inv-title" class="w-full" [ngModel]="invTitle()" (ngModelChange)="invTitle.set($event)"
+        placeholder="e.g. Fixed Deposit — 30 Day" />
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div>
+        <label for="inv-amount" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Amount (USD)</label>
+        <p-inputNumber
+          inputId="inv-amount"
+          [ngModel]="invAmount()"
+          (ngModelChange)="invAmount.set($event)"
+          mode="currency" currency="USD" locale="en-US"
+          [minFractionDigits]="2"
+          [min]="1"
+          inputStyleClass="w-full"
+          placeholder="10,000"
+        />
+      </div>
+      <div>
+        <label for="inv-period" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Period (days)</label>
+        <p-inputNumber
+          inputId="inv-period"
+          [ngModel]="invPeriodDays()"
+          (ngModelChange)="invPeriodDays.set($event)"
+          [min]="1" [max]="3650"
+          inputStyleClass="w-full"
+          placeholder="30"
+        />
+      </div>
+      <div>
+        <label for="inv-roi" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">ROI (%)</label>
+        <p-inputNumber
+          inputId="inv-roi"
+          [ngModel]="invRoiPercent()"
+          (ngModelChange)="invRoiPercent.set($event)"
+          [min]="0.01" [max]="100"
+          [minFractionDigits]="2"
+          suffix="%"
+          inputStyleClass="w-full"
+          placeholder="10"
+        />
+      </div>
+    </div>
+
+    @if (invAmount() && invRoiPercent()) {
+      <div class="rounded-md p-3" style="background: var(--color-success-light); border: 1px solid rgba(21,128,61,0.2);">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium" style="color: var(--color-muted)">Expected Return</span>
+          <span class="text-sm font-bold" style="color: var(--color-success)">+{{ formatBalance(invExpectedReturn, 'USD') }}</span>
+        </div>
+        <div class="flex items-center justify-between mt-1">
+          <span class="text-xs font-medium" style="color: var(--color-muted)">Total Payout</span>
+          <span class="text-sm font-bold" style="color: var(--color-text)">{{ formatBalance((invAmount() ?? 0) + invExpectedReturn, 'USD') }}</span>
+        </div>
+      </div>
+    }
+
+    <div>
+      <label for="inv-desc" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Description (optional)</label>
+      <input pInputText id="inv-desc" class="w-full" [ngModel]="invDescription()" (ngModelChange)="invDescription.set($event)"
+        placeholder="Investment details shown to user" />
+    </div>
+
+    <div class="flex justify-end gap-2 mt-2">
+      <p-button label="Cancel" severity="secondary" [outlined]="true" size="small"
+        [disabled]="createInvestmentLoading()" (onClick)="createInvestmentVisible.set(false)" />
+      <p-button label="Create Offer" icon="pi pi-send" size="small"
+        [loading]="createInvestmentLoading()"
+        [disabled]="!invAmount() || !invPeriodDays() || !invRoiPercent()"
+        (onClick)="submitInvestment()" />
+    </div>
+  </div>
+</p-dialog>
+
+<!-- Edit Profile Dialog -->
+<p-dialog
+  header="Edit Profile"
+  [(visible)]="editProfileVisible"
+  [modal]="true"
+  [style]="{ width: '520px' }"
+  [closable]="!editProfileLoading()"
+>
+  <div class="flex flex-col gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="edit-username" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Username</label>
+        <input pInputText id="edit-username" class="w-full" [ngModel]="editUsername()" (ngModelChange)="editUsername.set($event)" />
+      </div>
+      <div>
+        <label for="edit-email" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Email</label>
+        <input pInputText id="edit-email" class="w-full" [ngModel]="editEmail()" (ngModelChange)="editEmail.set($event)" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="edit-firstName" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">First Name</label>
+        <input pInputText id="edit-firstName" class="w-full" [ngModel]="editFirstName()" (ngModelChange)="editFirstName.set($event)" />
+      </div>
+      <div>
+        <label for="edit-lastName" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Last Name</label>
+        <input pInputText id="edit-lastName" class="w-full" [ngModel]="editLastName()" (ngModelChange)="editLastName.set($event)" />
+      </div>
+    </div>
+
+    <div>
+      <label for="edit-password" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Password</label>
+      <input pInputText id="edit-password" type="password" class="w-full"
+        [ngModel]="editPassword()" (ngModelChange)="editPassword.set($event)"
+        placeholder="Leave empty to keep current password" />
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Passkey</label>
+      <div class="flex items-center gap-2">
+        <input pInputText class="w-full" [ngModel]="editPasskey()" [readonly]="true"
+          style="background: var(--color-bg); font-family: monospace;" />
+        <p-button label="Generate" icon="pi pi-refresh" severity="secondary" size="small"
+          (onClick)="generatePasskey()" />
+      </div>
+      <div class="text-xs mt-1" style="color: var(--color-muted)">Click Generate to suggest a new passkey. It will be saved when you submit the form.</div>
+    </div>
+
+    <div>
+      <label for="edit-status" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Status</label>
+      <p-select
+        inputId="edit-status"
+        [options]="statusOptions"
+        [ngModel]="editStatus()"
+        (ngModelChange)="editStatus.set($event)"
+        optionLabel="label"
+        optionValue="value"
+        styleClass="w-full"
+      />
+    </div>
+
+    <div class="flex justify-end gap-2 mt-2">
+      <p-button label="Cancel" severity="secondary" [outlined]="true" size="small"
+        [disabled]="editProfileLoading()" (onClick)="editProfileVisible.set(false)" />
+      <p-button label="Save" icon="pi pi-check" size="small"
+        [loading]="editProfileLoading()"
+        [disabled]="!editUsername() || !editFirstName() || !editLastName() || !editEmail()"
+        (onClick)="saveProfile()" />
+    </div>
+  </div>
+</p-dialog>
+
+<!-- Admin Top-Up Dialog -->
+<p-dialog
+  header="Top Up Account"
+  [(visible)]="topUpDialogVisible"
+  [modal]="true"
+  [style]="{ width: '420px' }"
+  [closable]="!topUpDialogLoading()"
+>
+  @if (topUpAccount()) {
+    <div class="flex flex-col gap-4">
+      <div class="rounded-md p-3" style="background: var(--color-brand-light); border: 1px solid var(--color-accent-mid);">
+        <div class="text-xs font-medium" style="color: var(--color-muted)">Account</div>
+        <div class="font-semibold text-sm" style="color: var(--color-text)">{{ topUpAccount()!.name }}</div>
+        <div class="text-xs" style="color: var(--color-muted)">
+          Current balance: {{ formatCryptoBalance(topUpAccount()!) }}
+          @if (topUpAccount()!.cryptoToken) {
+            @if (getCryptoFiatValue(topUpAccount()!.cryptoToken!, topUpAccount()!.balance); as fiatVal) {
+              <span> ≈ {{ fiatVal }}</span>
+            }
+          }
+        </div>
+      </div>
+
+      <div>
+        <label for="topup-amount" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Amount</label>
+        @if (topUpAccount()!.cryptoToken) {
+          <p-inputNumber
+            inputId="topup-amount"
+            [ngModel]="topUpAmount()"
+            (ngModelChange)="topUpAmount.set($event)"
+            [minFractionDigits]="2"
+            [maxFractionDigits]="8"
+            [min]="0.00000001"
+            [suffix]="' ' + topUpAccount()!.cryptoToken!"
+            inputStyleClass="w-full"
+            placeholder="Enter amount"
+          />
+          @if (topUpAmount() && topUpAmount()! > 0) {
+            @if (getCryptoFiatValue(topUpAccount()!.cryptoToken!, topUpAmount()!); as fiatVal) {
+              <div class="text-xs mt-1" style="color: var(--color-muted)">≈ {{ fiatVal }}</div>
+            }
+          }
+        } @else {
+          <p-inputNumber
+            inputId="topup-amount"
+            [ngModel]="topUpAmount()"
+            (ngModelChange)="topUpAmount.set($event)"
+            mode="currency" [currency]="topUpAccount()!.currency" locale="en-US"
+            [minFractionDigits]="2"
+            [min]="0.01"
+            inputStyleClass="w-full"
+            placeholder="Enter amount"
+          />
+        }
+      </div>
+
+      <div>
+        <label for="topup-note" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Note (optional)</label>
+        <input pInputText id="topup-note" class="w-full" [ngModel]="topUpNote()" (ngModelChange)="topUpNote.set($event)"
+          placeholder="e.g. Bank transfer received" />
+      </div>
+
+      <div class="flex justify-end gap-2 mt-2">
+        <p-button label="Cancel" severity="secondary" [outlined]="true" size="small"
+          [disabled]="topUpDialogLoading()" (onClick)="topUpDialogVisible.set(false)" />
+        <p-button label="Deposit" icon="pi pi-arrow-circle-up" size="small"
+          [loading]="topUpDialogLoading()"
+          [disabled]="!topUpAmount() || topUpAmount()! <= 0"
+          (onClick)="submitTopUp()" />
+      </div>
+    </div>
+  }
+</p-dialog>
+
+<!-- Interest Rule Dialog -->
+<p-dialog
+  [header]="irIsEdit ? 'Edit Interest Rule' : 'Create Interest Rule'"
+  [(visible)]="createInterestVisible"
+  [modal]="true"
+  [style]="{ width: '440px' }"
+  [closable]="!createInterestLoading()"
+>
+  <div class="flex flex-col gap-4">
+    @if (!irIsEdit) {
+      <div>
+        <label for="ir-account" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Account</label>
+        <p-select
+          inputId="ir-account"
+          [options]="availableAccountsForInterest"
+          [ngModel]="irAccountId()"
+          (ngModelChange)="irAccountId.set($event)"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Select account"
+          styleClass="w-full"
+        />
+      </div>
+    } @else {
+      <div class="rounded-md p-3" style="background: var(--color-brand-light); border: 1px solid var(--color-accent-mid);">
+        <div class="text-xs font-medium" style="color: var(--color-muted)">Account</div>
+        <div class="font-semibold text-sm" style="color: var(--color-text)">{{ editInterestRule()?.accountName }}</div>
+        <div class="text-xs" style="color: var(--color-muted)">{{ editInterestRule()?.accountType }} · {{ editInterestRule()?.currency }}</div>
+      </div>
+    }
+
+    <div>
+      <label for="ir-rate" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Monthly Rate (%)</label>
+      <p-inputNumber
+        inputId="ir-rate"
+        [ngModel]="irMonthlyRate()"
+        (ngModelChange)="irMonthlyRate.set($event)"
+        [min]="0.01" [max]="100"
+        [minFractionDigits]="2"
+        suffix="%"
+        inputStyleClass="w-full"
+        placeholder="1.50"
+      />
+    </div>
+
+    <div class="flex items-center gap-2">
+      <p-checkbox
+        [ngModel]="irIsActive()"
+        (ngModelChange)="irIsActive.set($event)"
+        [binary]="true"
+        inputId="ir-active"
+      />
+      <label for="ir-active" class="text-sm" style="color: var(--color-text)">Active</label>
+    </div>
+
+    <div class="flex justify-end gap-2 mt-2">
+      <p-button label="Cancel" severity="secondary" [outlined]="true" size="small"
+        [disabled]="createInterestLoading()" (onClick)="createInterestVisible.set(false)" />
+      <p-button [label]="irIsEdit ? 'Save' : 'Create Rule'" icon="pi pi-check" size="small"
+        [loading]="createInterestLoading()"
+        [disabled]="(!irIsEdit && !irAccountId()) || !irMonthlyRate() || irMonthlyRate()! <= 0"
+        (onClick)="submitInterestRule()" />
+    </div>
+  </div>
+</p-dialog>
+
+<!-- Reject Transfer Dialog -->
+<p-dialog
+  header="Reject Transfer"
+  [(visible)]="rejectTransferDialogVisible"
+  [modal]="true"
+  [style]="{ width: '440px' }"
+  [closable]="!transferActionLoading()"
+>
+  @if (rejectTransferTarget(); as req) {
+    <div class="flex flex-col gap-4">
+      <div class="rounded-md p-3" style="background: var(--color-bg); border: 1px solid var(--color-border);">
+        <div class="text-xs font-medium" style="color: var(--color-muted)">Transfer</div>
+        <div class="font-semibold text-sm" style="color: var(--color-text)">{{ formatRequestAmount(req.amount, req.cryptoToken) }} from {{ req.accountName }}</div>
+      </div>
+
+      <div>
+        <label for="reject-reason" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">Reason (optional)</label>
+        <input pInputText id="reject-reason" class="w-full" [ngModel]="rejectTransferReason()" (ngModelChange)="rejectTransferReason.set($event)"
+          placeholder="Reason for rejection" maxlength="1000" />
+      </div>
+
+      <div class="flex justify-end gap-2 mt-2">
+        <p-button label="Cancel" severity="secondary" [outlined]="true" size="small"
+          [disabled]="!!transferActionLoading()" (onClick)="rejectTransferDialogVisible.set(false)" />
+        <p-button label="Reject" icon="pi pi-times" severity="danger" size="small"
+          [loading]="!!transferActionLoading()"
+          (onClick)="confirmRejectTransfer()" />
+      </div>
+    </div>
+  }
+</p-dialog>

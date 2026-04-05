@@ -1,0 +1,83 @@
+.form-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.section-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-muted, #6b7280);
+  margin: 0;
+}
+
+/* Card grid */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+
+  &.four-col {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  &.three-col {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.selection-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  padding: 0.75rem 0.5rem;
+  border: 2px solid var(--color-border, #e2e8ed);
+  border-radius: 10px;
+  background: var(--color-surface, #fff);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+
+  &:hover {
+    border-color: var(--color-brand, #0094cc);
+    background: var(--color-brand-light, #e0f4fd);
+  }
+
+  &.selected {
+    border-color: var(--color-brand, #0094cc);
+    background: var(--color-brand-light, #e0f4fd);
+    box-shadow: 0 0 0 1px var(--color-brand, #0094cc);
+  }
+
+  &.compact {
+    padding: 0.6rem 0.25rem;
+  }
+}
+
+.card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 1.25rem;
+  color: var(--color-brand, #0094cc);
+}
+
+.card-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text, #0f1215);
+  text-align: center;
+  line-height: 1.2;
+  min-height: 1em;
+}

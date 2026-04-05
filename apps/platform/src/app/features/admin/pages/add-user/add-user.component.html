@@ -1,0 +1,111 @@
+<div class="flex flex-col gap-6">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ 'admin.addUser.title' | translate }}</h1>
+      <p class="page-subtitle">{{ 'admin.addUser.subtitle' | translate }}</p>
+    </div>
+  </div>
+
+  <!-- Passkey reveal after creation -->
+  @if (createdInfo()) {
+    <div class="rounded-md p-5" style="background: var(--color-success-light); border: 1px solid #bbf7d0; border-left: 4px solid var(--color-success);">
+      <div class="flex items-start gap-3">
+        <span class="pi pi-check-circle text-lg mt-0.5" style="color: var(--color-success)"></span>
+        <div>
+          <p class="font-semibold" style="color: #166534">
+            {{ 'admin.addUser.successTitle' | translate : { username: createdInfo()!.username } }}
+          </p>
+          <p class="text-sm mt-1 mb-3" style="color: #166534; opacity: 0.8">
+            {{ 'admin.addUser.successPasskeySent' | translate : { email: createdInfo()!.email } }}
+          </p>
+          <div class="flex flex-col gap-1">
+            <span class="passkey-code bg-white rounded px-4 py-2 inline-block" style="color: #0f1215; border: 2px solid #86efac;">
+              {{ createdInfo()!.passkey }}
+            </span>
+            <span class="text-xs font-semibold mt-1" style="color: var(--color-danger)">
+              <span class="pi pi-exclamation-triangle mr-1"></span>{{ 'admin.addUser.passkeyShareOnce' | translate }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Form -->
+  <div class="card p-6 max-w-2xl">
+
+    @if (error()) {
+      <p-message severity="error" class="w-full mb-5">{{ error() }}</p-message>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="flex flex-col gap-5">
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="firstName" class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">{{ 'admin.addUser.firstNameLabel' | translate }}</label>
+          <input pInputText id="firstName" type="text" formControlName="firstName" placeholder="John" class="w-full" />
+          @if (firstName.invalid && firstName.touched) {
+            <span class="text-xs" style="color: var(--color-danger)">{{ 'admin.addUser.fieldRequired' | translate }}</span>
+          }
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="lastName" class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">{{ 'admin.addUser.lastNameLabel' | translate }}</label>
+          <input pInputText id="lastName" type="text" formControlName="lastName" placeholder="Doe" class="w-full" />
+          @if (lastName.invalid && lastName.touched) {
+            <span class="text-xs" style="color: var(--color-danger)">{{ 'admin.addUser.fieldRequired' | translate }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="email" class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">{{ 'admin.addUser.emailLabel' | translate }}</label>
+        <input pInputText id="email" type="email" formControlName="email" placeholder="john@example.com" class="w-full" />
+        @if (email.invalid && email.touched) {
+          <span class="text-xs" style="color: var(--color-danger)">{{ 'admin.addUser.validEmailRequired' | translate }}</span>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="username" class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">{{ 'admin.addUser.usernameLabel' | translate }}</label>
+        <input pInputText id="username" type="text" formControlName="username" placeholder="john_doe" class="w-full" />
+        @if (username.invalid && username.touched) {
+          <span class="text-xs" style="color: var(--color-danger)">
+            @if (username.errors?.['required']) { {{ 'admin.addUser.fieldRequired' | translate }} }
+            @else if (username.errors?.['minlength']) { {{ 'admin.addUser.usernameMinLength' | translate }} }
+            @else { {{ 'admin.addUser.usernamePattern' | translate }} }
+          </span>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="password" class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">
+          {{ 'admin.addUser.passwordLabel' | translate }}
+          <span class="font-normal text-xs ml-1" style="color: var(--color-muted)">{{ 'admin.addUser.passwordHint' | translate }}</span>
+        </label>
+        <p-password
+          inputId="password"
+          formControlName="password"
+          placeholder="Min 8 characters"
+          [toggleMask]="true"
+          [feedback]="false"
+          class="w-full"
+          inputStyleClass="w-full"
+        />
+        @if (password.invalid && password.touched) {
+          <span class="text-xs" style="color: var(--color-danger)">{{ 'admin.addUser.passwordMinLength' | translate }}</span>
+        }
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <p-button
+          type="submit"
+          [label]="'admin.addUser.submitButton' | translate"
+          [loading]="loading()"
+        />
+      </div>
+
+    </form>
+  </div>
+</div>

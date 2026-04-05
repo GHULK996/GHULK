@@ -1,0 +1,152 @@
+<!-- ====== NAVIGATION ====== -->
+<nav class="landing-nav">
+  <div class="landing-container flex items-center justify-between h-full">
+    <a routerLink="/landing" class="flex items-center gap-2.5 no-underline">
+      <span class="pi pi-building-columns text-xl" style="color: var(--color-brand)"></span>
+      <span class="text-lg font-bold tracking-tight text-white">VaultBank</span>
+    </a>
+    <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+      <app-lang-switcher />
+      <a routerLink="/auth/login" class="landing-btn-ghost hidden sm:inline-flex">{{ 'landing.signIn' | translate }}</a>
+      <a routerLink="/auth/register" class="landing-btn-primary">{{ 'landing.getStarted' | translate }}</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ====== HERO ====== -->
+<section class="landing-hero">
+  <!-- Decorative grid -->
+  <div class="landing-hero-grid"></div>
+  <!-- Decorative glow orbs -->
+  <div class="landing-orb landing-orb--1"></div>
+  <div class="landing-orb landing-orb--2"></div>
+
+  <div class="landing-container relative z-10 text-center py-16 sm:py-24 lg:py-36">
+    <div class="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide mb-6 sm:mb-8"
+         style="background: rgba(0,148,204,0.12); color: var(--color-accent); border: 1px solid rgba(0,148,204,0.2)">
+      <span class="pi pi-verified text-xs"></span>
+      {{ 'landing.heroBadge' | translate }}
+    </div>
+
+    <h1 class="landing-hero-title">
+      {{ 'landing.heroTitle1' | translate }}<br>
+      <span style="color: var(--color-brand)">{{ 'landing.heroTitle2' | translate }}</span>
+    </h1>
+
+    <p class="landing-hero-subtitle">
+      {{ 'landing.heroSubtitle' | translate }}
+    </p>
+
+    <div class="landing-hero-cta-row flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mt-8 sm:mt-10">
+      <a routerLink="/auth/register" class="landing-btn-primary landing-btn-lg">
+        {{ 'landing.heroCtaPrimary' | translate }}
+        <span class="pi pi-arrow-right text-sm ml-2"></span>
+      </a>
+      <a routerLink="/auth/login" class="landing-btn-ghost landing-btn-lg">
+        {{ 'landing.heroCtaSecondary' | translate }}
+      </a>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="landing-stats-bar">
+      @for (stat of stats; track stat.value) {
+        <div class="landing-stat-item">
+          <div class="landing-stat-value">{{ stat.value }}</div>
+          <div class="landing-stat-label">{{ stat.labelKey | translate }}</div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ====== FEATURES ====== -->
+<section class="landing-section" style="background: var(--color-bg)">
+  <div class="landing-container">
+    <div class="text-center mb-10 sm:mb-16">
+      <span class="inline-block text-xs font-bold uppercase tracking-widest mb-3" style="color: var(--color-brand)">{{ 'landing.featuresLabel' | translate }}</span>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight" style="color: var(--color-text)">{{ 'landing.featuresTitle' | translate }}</h2>
+      <p class="mt-3 text-sm sm:text-base max-w-xl mx-auto" style="color: var(--color-muted)">{{ 'landing.featuresSubtitle' | translate }}</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (f of features; track f.icon) {
+        <div class="landing-feature-card">
+          <div class="landing-feature-icon">
+            <span class="pi {{ f.icon }} text-xl"></span>
+          </div>
+          <h3 class="text-base font-semibold mt-5 mb-2" style="color: var(--color-text)">{{ f.titleKey | translate }}</h3>
+          <p class="text-sm leading-relaxed" style="color: var(--color-muted)">{{ f.descKey | translate }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ====== CTA BANNER ====== -->
+<section class="landing-cta-section">
+  <div class="landing-container relative z-10 text-center px-4">
+    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white mb-4">{{ 'landing.ctaTitle' | translate }}</h2>
+    <p class="text-sm sm:text-base max-w-lg mx-auto mb-8" style="color: rgba(255,255,255,0.65)">{{ 'landing.ctaSubtitle' | translate }}</p>
+    <a routerLink="/auth/register" class="landing-btn-primary landing-btn-lg">
+      {{ 'landing.ctaButton' | translate }}
+      <span class="pi pi-arrow-right text-sm ml-2"></span>
+    </a>
+  </div>
+</section>
+
+<!-- ====== FOOTER ====== -->
+<footer class="landing-footer">
+  <div class="landing-container">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-10 mb-8 md:mb-12">
+      <!-- Brand -->
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="pi pi-building-columns text-lg" style="color: var(--color-brand)"></span>
+          <span class="text-base font-bold text-white">VaultBank</span>
+        </div>
+        <p class="text-sm leading-relaxed max-w-sm" style="color: rgba(255,255,255,0.5)">{{ 'landing.footerAbout' | translate }}</p>
+      </div>
+
+      <!-- Quick Links -->
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-widest mb-4" style="color: rgba(255,255,255,0.4)">{{ 'landing.footerQuickLinks' | translate }}</h4>
+        <ul class="list-none p-0 m-0 flex flex-col gap-2.5">
+          <li><a routerLink="/auth/login" class="landing-footer-link">{{ 'landing.signIn' | translate }}</a></li>
+          <li><a routerLink="/auth/register" class="landing-footer-link">{{ 'landing.getStarted' | translate }}</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-widest mb-4" style="color: rgba(255,255,255,0.4)">{{ 'landing.footerContact' | translate }}</h4>
+        <ul class="list-none p-0 m-0 flex flex-col gap-2.5">
+          <li class="flex items-center gap-2">
+            <span class="pi pi-envelope text-xs" style="color: var(--color-brand)"></span>
+            <span class="text-sm" style="color: rgba(255,255,255,0.55)">support&#64;vaultbank.com</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="pi pi-phone text-xs" style="color: var(--color-brand)"></span>
+            <span class="text-sm" style="color: rgba(255,255,255,0.55)">+1 (800) 555-0199</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="pi pi-map-marker text-xs" style="color: var(--color-brand)"></span>
+            <span class="text-sm" style="color: rgba(255,255,255,0.55)">Tbilisi, Georgia</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4" style="border-top: 1px solid rgba(255,255,255,0.08)">
+      <span class="text-xs" style="color: rgba(255,255,255,0.35)">&copy; {{ currentYear }} VaultBank. {{ 'landing.footerRights' | translate }}</span>
+      <div class="flex items-center gap-5">
+      <a href="#" class="landing-footer-link text-xs">
+          {{ 'landing.privacy' | translate }}
+        </a>
+        <a href="#" class="landing-footer-link text-xs">
+          {{ 'landing.terms' | translate }}
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>

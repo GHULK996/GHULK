@@ -1,0 +1,115 @@
+<div class="flex flex-col gap-6">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ 'admin.topup.title' | translate }}</h1>
+      <p class="page-subtitle">{{ 'admin.topup.subtitle' | translate }}</p>
+    </div>
+    @if (pendingCount() > 0) {
+      <span class="text-xs font-semibold px-3 py-1.5 rounded"
+            style="background: var(--color-warning-light); color: var(--color-warning); border: 1px solid #fde68a;">
+        {{ pendingCount() }} pending
+      </span>
+    }
+  </div>
+
+  <!-- Filter tabs -->
+  <div class="flex gap-1 p-1 rounded-md" style="background: var(--color-bg); border: 1px solid var(--color-border); width: fit-content;">
+    @for (f of filters; track f.value) {
+      <button
+        class="px-3 py-1.5 text-xs font-semibold rounded transition-colors border-0 cursor-pointer"
+        [style.background]="filterStatus() === f.value ? 'white' : 'transparent'"
+        [style.color]="filterStatus() === f.value ? 'var(--color-text)' : 'var(--color-muted)'"
+        [style.boxShadow]="filterStatus() === f.value ? '0 1px 3px rgba(0,0,0,0.08)' : 'none'"
+        (click)="filterStatus.set(f.value)"
+      >{{ f.label }}</button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="flex flex-col gap-3">
+      @for (i of [1,2,3,4,5]; track i) {
+        <p-skeleton height="56px" borderRadius="8px" />
+      }
+    </div>
+  }
+
+  @else if (error()) {
+    <p-message severity="error" class="w-full">{{ error() }}</p-message>
+  }
+
+  @else if (filtered().length === 0) {
+    <div class="text-center py-16" style="color: var(--color-muted)">
+      <span class="pi pi-inbox text-5xl block mb-4" style="color: var(--color-border)"></span>
+      <h3 class="text-lg font-semibold mb-1" style="color: #475569">{{ 'admin.topup.empty' | translate }}</h3>
+    </div>
+  }
+
+  @else {
+    <div class="card overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ 'admin.topup.colUser' | translate }}</th>
+            <th>{{ 'admin.topup.colAccount' | translate }}</th>
+            <th>{{ 'admin.topup.colAmount' | translate }}</th>
+            <th>{{ 'admin.topup.colNote' | translate }}</th>
+            <th>{{ 'admin.topup.colRequested' | translate }}</th>
+            <th>{{ 'admin.topup.colStatus' | translate }}</th>
+            <th>{{ 'admin.topup.colActions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (req of filtered(); track req.id) {
+            <tr
+              [class.opacity-50]="actionLoading()?.startsWith(req.id)"
+              [class.pointer-events-none]="actionLoading()?.startsWith(req.id)"
+            >
+              <td>
+                <div class="font-medium" style="color: var(--color-text)">{{ req.userFirstName }} {{ req.userLastName }}</div>
+              </td>
+              <td style="color: var(--color-muted)">{{ req.accountName }}</td>
+              <td style="font-weight: 600">
+                {{ formatAmount(req.amount, req.cryptoToken) }}
+                @if (req.cryptoToken) {
+                  @if (getCryptoFiatValue(req.cryptoToken, req.amount); as fiatVal) {
+                    <div class="text-xs font-normal" style="color: var(--color-muted)">≈ {{ fiatVal }}</div>
+                  }
+                }
+              </td>
+              <td style="color: var(--color-muted)">{{ req.note ?? '—' }}</td>
+              <td style="color: var(--color-muted)">{{ req.requestedAt | date:'MMM d, y' }}</td>
+              <td>
+                <span class="status-dot text-xs" [class]="statusClass(req.status)">{{ req.status }}</span>
+              </td>
+              <td>
+                @if (req.status === 'PENDING') {
+                  <div class="flex items-center gap-2">
+                    <p-button
+                      [label]="'admin.topup.approveButton' | translate"
+                      severity="success"
+                      size="small"
+                      [loading]="actionLoading() === req.id + '-approve'"
+                      (onClick)="approve(req)"
+                    />
+                    <p-button
+                      [label]="'admin.topup.rejectButton' | translate"
+                      severity="danger"
+                      size="small"
+                      [outlined]="true"
+                      [disabled]="!!actionLoading()"
+                      (onClick)="reject(req)"
+                    />
+                  </div>
+                } @else {
+                  <span class="text-xs" style="color: var(--color-muted)">—</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

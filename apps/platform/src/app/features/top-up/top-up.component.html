@@ -1,0 +1,446 @@
+<div class="flex flex-col gap-6">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ 'topup.title' | translate }}</h1>
+      <p class="page-subtitle">{{ 'topup.subtitle' | translate }}</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p-skeleton height="80px" borderRadius="8px" />
+    <p-skeleton height="300px" borderRadius="8px" />
+  }
+
+  @else if (error()) {
+    <p-message severity="error">{{ error() | translate }}</p-message>
+  }
+
+  @else if (activeAccounts().length === 0) {
+    <div class="card p-8 text-center">
+      <span class="pi pi-credit-card text-4xl block mb-3" style="color: var(--color-border)"></span>
+      <h3 class="font-semibold mb-1" style="color: #475569">{{ 'topup.noActiveAccounts' | translate }}</h3>
+      <p class="text-sm mb-4" style="color: var(--color-muted)">{{ 'topup.noActiveAccountsHint' | translate }}</p>
+      <p-button [label]="'topup.goToAccounts' | translate" icon="pi pi-credit-card" routerLink="/accounts" severity="secondary" [outlined]="true" />
+    </div>
+  }
+
+  @else if (submitted()) {
+    <!-- ── Success State ── -->
+    <div class="card p-8 text-center max-w-lg mx-auto w-full">
+      <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+           style="background: #dcfce7">
+        <span class="pi pi-check-circle text-3xl" style="color: var(--color-success)"></span>
+      </div>
+      <h2 class="text-xl font-bold mb-1" style="color: var(--color-text)">{{ 'topup.successTitle' | translate }}</h2>
+      <p class="text-sm mb-6" style="color: var(--color-muted)">{{ 'topup.successMsg' | translate }}</p>
+
+      <div class="rounded-lg p-4 mb-6 text-left flex flex-col gap-2"
+           style="background: var(--color-bg); border: 1px solid var(--color-border)">
+        <div class="flex justify-between text-sm">
+          <span style="color: var(--color-muted)">{{ 'topup.reviewAccount' | translate }}</span>
+          <span class="font-semibold">{{ selectedAccount()?.name }}</span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span style="color: var(--color-muted)">{{ 'topup.reviewMethod' | translate }}</span>
+          <span class="font-semibold">{{ paymentMethod() === 'BANK' ? ('topup.methodBank' | translate) : ('topup.methodCrypto' | translate) }}</span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span style="color: var(--color-muted)">{{ 'topup.reviewAmount' | translate }}</span>
+          @if (selectedIsCrypto) {
+            <div class="text-right">
+              <span class="font-bold" style="color: var(--color-brand)">{{ cryptoService.formatTokenAmount(amount()!, selectedAccount()!.cryptoToken!) }} {{ selectedAccount()!.cryptoToken }}</span>
+              @if (getCryptoFiatValue(amount()!); as fiat) {
+                <div class="text-xs" style="color: var(--color-muted)">≈ {{ formatAmount(fiat, preferredCurrency) }}</div>
+              }
+            </div>
+          } @else {
+            <span class="font-bold text-base" style="color: var(--color-brand)">{{ formatAmount(amount()!) }}</span>
+          }
+        </div>
+      </div>
+
+      <p-button [label]="'topup.newRequest' | translate" icon="pi pi-plus" (onClick)="startNew()" />
+    </div>
+  }
+
+  @else {
+    <!-- ── Step Indicator ── -->
+    <div class="card px-6 py-5">
+
+      <!-- Current step label on mobile -->
+      <div class="flex items-center justify-between mb-4 sm:hidden">
+        <span class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">
+          {{ 'topup.step' | translate }} {{ step() }} / {{ steps.length }}
+        </span>
+        <span class="text-sm font-bold" style="color: var(--color-brand)">
+          {{ steps[step() - 1].labelKey | translate }}
+        </span>
+      </div>
+
+      <!-- Progress bar (mobile) -->
+      <div class="h-1.5 rounded-full mb-1 sm:hidden" style="background: var(--color-border)">
+        <div class="h-full rounded-full transition-all duration-300"
+             style="background: var(--color-brand)"
+             [style.width.%]="(step() / steps.length) * 100">
+        </div>
+      </div>
+
+      <!-- Full step track (desktop) -->
+      <div class="hidden sm:flex items-start">
+        @for (s of steps; track s.num; let last = $last) {
+
+          <!-- Step node -->
+          <button
+            class="flex flex-col items-center gap-2 shrink-0 border-0 bg-transparent p-0"
+            [style.cursor]="stepState(s.num) === 'inactive' ? 'default' : 'pointer'"
+            (click)="goToStep(s.num)"
+            [disabled]="stepState(s.num) === 'inactive'"
+          >
+            <!-- Circle -->
+            <div class="w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200"
+                 [style.background]="stepState(s.num) === 'done'
+                   ? 'var(--color-brand)'
+                   : stepState(s.num) === 'active'
+                   ? 'var(--color-navy)'
+                   : 'var(--color-bg)'"
+                 [style.color]="stepState(s.num) === 'inactive' ? 'var(--color-muted)' : '#fff'"
+                 [style.border]="stepState(s.num) === 'inactive'
+                   ? '2px solid var(--color-border)'
+                   : stepState(s.num) === 'active'
+                   ? '2px solid var(--color-navy)'
+                   : '2px solid var(--color-brand)'"
+                 [style.box-shadow]="stepState(s.num) === 'active' ? '0 0 0 4px rgba(0,148,204,0.15)' : 'none'"
+            >
+              @if (stepState(s.num) === 'done') {
+                <span class="pi pi-check text-sm font-bold"></span>
+              } @else {
+                <span class="pi {{ s.icon }} text-sm"></span>
+              }
+            </div>
+
+            <!-- Label -->
+            <span class="text-xs font-semibold text-center leading-tight"
+                  style="max-width: 72px; white-space: normal"
+                  [style.color]="stepState(s.num) === 'active'
+                    ? 'var(--color-text)'
+                    : stepState(s.num) === 'done'
+                    ? 'var(--color-brand)'
+                    : 'var(--color-muted)'">
+              {{ s.labelKey | translate }}
+            </span>
+          </button>
+
+          <!-- Connector line -->
+          @if (!last) {
+            <div class="flex-1 h-0.5 mt-5 mx-2 rounded-full transition-all duration-300"
+                 [style.background]="stepState(s.num) === 'done'
+                   ? 'var(--color-brand)'
+                   : 'var(--color-border)'">
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- ── Step 1: Select Account ── -->
+    @if (step() === 1) {
+      <div class="flex flex-col gap-4">
+        <h2 class="section-title">{{ 'topup.step1Title' | translate }}</h2>
+        <div class="grid gap-4" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr))">
+          @for (account of activeAccounts(); track account.id) {
+            <div class="account-card-selectable" (click)="selectAccount(account)">
+              <!-- Top row -->
+              <div class="flex items-start justify-between mb-3">
+                <div>
+                  <div class="text-xs font-semibold uppercase tracking-wide mb-0.5" style="color: var(--color-muted)">
+                    {{ typeLabel(account) }}
+                  </div>
+                  <div class="font-bold text-base" style="color: var(--color-text)">{{ account.name }}</div>
+                </div>
+                <span class="pi pi-chevron-right text-sm mt-1" style="color: var(--color-brand)"></span>
+              </div>
+              <!-- Balance -->
+              <div class="text-2xl font-bold mb-3" style="color: var(--color-brand)">
+                {{ formatBalance(account) }}
+              </div>
+              <!-- Status -->
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full" style="background: var(--color-success)"></span>
+                <span class="text-xs" style="color: var(--color-muted)">{{ 'topup.accountActive' | translate }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ── Step 2: Payment Method ── -->
+    @if (step() === 2) {
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center gap-3">
+          <button class="flex items-center gap-1.5 text-sm font-medium border-0 bg-transparent cursor-pointer p-0"
+                  style="color: var(--color-brand)" (click)="goToStep(1)">
+            <span class="pi pi-arrow-left text-xs"></span>
+            {{ 'topup.back' | translate }}
+          </button>
+          <h2 class="section-title my-0">{{ 'topup.step2Title' | translate }}</h2>
+        </div>
+
+        <!-- Selected account chip -->
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full self-start"
+             style="background: var(--color-brand-light); border: 1px solid rgba(0,148,204,0.2)">
+          <span class="pi pi-credit-card text-xs" style="color: var(--color-brand)"></span>
+          <span class="text-xs font-semibold" style="color: var(--color-brand-dark)">{{ selectedAccount()?.name }}</span>
+        </div>
+
+        @if (!hasAnyPaymentMethod()) {
+          <div class="text-center py-12" style="color: var(--color-muted)">
+            <span class="pi pi-info-circle text-4xl block mb-3" style="color: var(--color-border)"></span>
+            <p class="text-sm">{{ 'topup.noPaymentMethods' | translate }}</p>
+          </div>
+        } @else {
+          <div class="grid gap-4 max-w-xl" [style.grid-template-columns]="hasBankOption() && hasCryptoOption() ? '1fr 1fr' : '1fr'">
+            @if (hasBankOption()) {
+              <!-- Bank Transfer -->
+              <div class="account-card-selectable flex-col items-center text-center gap-4 py-8"
+                   (click)="selectMethod('BANK')">
+                <div class="w-14 h-14 rounded-full flex items-center justify-center mx-auto"
+                     style="background: var(--color-brand-light)">
+                  <span class="pi pi-building-columns text-2xl" style="color: var(--color-brand)"></span>
+                </div>
+                <div>
+                  <div class="font-bold text-sm mb-1" style="color: var(--color-text)">{{ 'topup.methodBank' | translate }}</div>
+                  <div class="text-xs" style="color: var(--color-muted)">{{ 'topup.methodBankDesc' | translate }}</div>
+                </div>
+              </div>
+            }
+
+            @if (hasCryptoOption()) {
+              <!-- Crypto -->
+              <div class="account-card-selectable flex-col items-center text-center gap-4 py-8"
+                   (click)="selectMethod('CRYPTO')">
+                <div class="w-14 h-14 rounded-full flex items-center justify-center mx-auto"
+                     style="background: #fef3c7">
+                  <span class="pi pi-bitcoin text-2xl" style="color: #d97706"></span>
+                </div>
+                <div>
+                  <div class="font-bold text-sm mb-1" style="color: var(--color-text)">{{ 'topup.methodCrypto' | translate }}</div>
+                  <div class="text-xs" style="color: var(--color-muted)">{{ 'topup.methodCryptoDesc' | translate }}</div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- ── Step 3: Details + Amount ── -->
+    @if (step() === 3) {
+      <div class="flex flex-col gap-4 max-w-lg">
+        <div class="flex items-center gap-3">
+          <button class="flex items-center gap-1.5 text-sm font-medium border-0 bg-transparent cursor-pointer p-0"
+                  style="color: var(--color-brand)" (click)="goToStep(2)">
+            <span class="pi pi-arrow-left text-xs"></span>
+            {{ 'topup.back' | translate }}
+          </button>
+          <h2 class="section-title my-0">{{ 'topup.step3Title' | translate }}</h2>
+        </div>
+
+        <!-- Bank Transfer Details -->
+        @if (paymentMethod() === 'BANK') {
+          <div class="card p-5 flex flex-col gap-3">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="pi pi-building-columns" style="color: var(--color-brand)"></span>
+              <span class="font-bold text-sm" style="color: var(--color-text)">{{ 'topup.bankDetails' | translate }}</span>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <div class="detail-row">
+                <span class="detail-label">IBAN</span>
+                <span class="detail-value font-mono">{{ settings()?.bankIban ?? 'N/A' }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">BIC / SWIFT</span>
+                <span class="detail-value font-mono">{{ settings()?.bankBic ?? 'N/A' }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">{{ 'topup.bankBeneficiary' | translate }}</span>
+                <span class="detail-value">{{ settings()?.bankBeneficiaryName ?? 'N/A' }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">{{ 'topup.bankReference' | translate }}</span>
+                <span class="detail-value font-mono">{{ settings()?.bankReference ?? 'N/A' }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">{{ 'topup.bankName' | translate }}</span>
+                <span class="detail-value">{{ settings()?.bankName ?? 'N/A' }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">{{ 'topup.bankAddress' | translate }}</span>
+                <span class="detail-value">{{ settings()?.bankAddress ?? 'N/A' }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">{{ 'topup.clientAddress' | translate }}</span>
+                <span class="detail-value">{{ settings()?.clientAddress ?? 'N/A' }}</span>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Crypto Details -->
+        @if (paymentMethod() === 'CRYPTO') {
+          <div class="card p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="pi pi-bitcoin" style="color: #d97706"></span>
+              <span class="font-bold text-sm" style="color: var(--color-text)">{{ 'topup.cryptoDetails' | translate }}</span>
+            </div>
+            <div class="rounded-lg p-3 break-all font-mono text-sm select-all"
+                 style="background: var(--color-bg); border: 1px solid var(--color-border); color: var(--color-text)">
+              {{ settings()?.cryptoWalletAddress ?? 'N/A' }}
+            </div>
+            <p class="text-xs mt-2" style="color: var(--color-muted)">{{ 'topup.cryptoHint' | translate }}</p>
+          </div>
+        }
+
+        <!-- Amount -->
+        <div class="card p-5 flex flex-col gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">
+              @if (selectedIsCrypto) {
+                {{ 'topup.tokenAmountLabel' | translate }} ({{ selectedAccount()?.cryptoToken }})
+              } @else {
+                {{ 'topup.amountLabel' | translate }}
+              }
+            </label>
+            <p-inputnumber
+              [ngModel]="amount()"
+              (ngModelChange)="amount.set($event)"
+              [maxFractionDigits]="selectedIsCrypto ? 8 : 2"
+              [min]="selectedIsCrypto ? 0.00000001 : minAmount()"
+              [placeholder]="selectedIsCrypto ? ('topup.tokenAmountPlaceholder' | translate) : ('topup.amountPlaceholder' | translate)"
+              class="w-full"
+              inputStyleClass="w-full"
+            />
+            @if (selectedIsCrypto && amount()) {
+              @if (getCryptoFiatValue(amount()!); as fiat) {
+                <p class="text-xs" style="color: var(--color-muted)">
+                  ≈ {{ formatAmount(fiat, preferredCurrency) }}
+                </p>
+              }
+            } @else if (!selectedIsCrypto) {
+              <p class="text-xs" style="color: var(--color-muted)">
+                {{ 'topup.minAmount' | translate }} {{ formatAmount(minAmount()) }}
+              </p>
+            }
+          </div>
+
+          <!-- Note -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">
+              {{ 'topup.noteLabel' | translate }}
+              <span class="font-normal ml-1 normal-case">{{ 'topup.optional' | translate }}</span>
+            </label>
+            <input
+              pInputText
+              type="text"
+              [ngModel]="note()"
+              (ngModelChange)="note.set($event)"
+              [placeholder]="'topup.notePlaceholder' | translate"
+              maxlength="500"
+              class="w-full"
+            />
+          </div>
+
+          <p-button
+            [label]="'topup.continueToReview' | translate"
+            icon="pi pi-arrow-right"
+            iconPos="right"
+            [disabled]="!isStep3Valid()"
+            (onClick)="goToReview()"
+            class="w-full"
+          />
+        </div>
+      </div>
+    }
+
+    <!-- ── Step 4: Review + Submit ── -->
+    @if (step() === 4) {
+      <div class="flex flex-col gap-4 max-w-lg">
+        <div class="flex items-center gap-3">
+          <button class="flex items-center gap-1.5 text-sm font-medium border-0 bg-transparent cursor-pointer p-0"
+                  style="color: var(--color-brand)" (click)="goToStep(3)">
+            <span class="pi pi-arrow-left text-xs"></span>
+            {{ 'topup.back' | translate }}
+          </button>
+          <h2 class="section-title my-0">{{ 'topup.step4Title' | translate }}</h2>
+        </div>
+
+        <div class="card p-6 flex flex-col gap-5">
+          <h3 class="font-bold text-sm uppercase tracking-wide" style="color: var(--color-muted)">
+            {{ 'topup.reviewSummary' | translate }}
+          </h3>
+
+          <div class="flex flex-col gap-3">
+            <div class="detail-row">
+              <span class="detail-label">{{ 'topup.reviewAccount' | translate }}</span>
+              <span class="detail-value font-semibold">{{ selectedAccount()?.name }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">{{ 'topup.reviewMethod' | translate }}</span>
+              <span class="detail-value">
+                @if (paymentMethod() === 'BANK') {
+                  <span class="flex items-center gap-1.5">
+                    <span class="pi pi-building-columns text-xs" style="color: var(--color-brand)"></span>
+                    {{ 'topup.methodBank' | translate }}
+                  </span>
+                } @else {
+                  <span class="flex items-center gap-1.5">
+                    <span class="pi pi-bitcoin text-xs" style="color: #d97706"></span>
+                    {{ 'topup.methodCrypto' | translate }}
+                  </span>
+                }
+              </span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">{{ 'topup.reviewAmount' | translate }}</span>
+              @if (selectedIsCrypto) {
+                <div class="text-right">
+                  <span class="font-bold text-xl" style="color: var(--color-brand)">{{ amount() }} {{ selectedAccount()?.cryptoToken }}</span>
+                  @if (getCryptoFiatValue(amount()!); as fiat) {
+                    <div class="text-xs" style="color: var(--color-muted)">≈ {{ formatAmount(fiat, preferredCurrency) }}</div>
+                  }
+                </div>
+              } @else {
+                <span class="font-bold text-xl" style="color: var(--color-brand)">{{ formatAmount(amount()!) }}</span>
+              }
+            </div>
+            @if (note()) {
+              <div class="detail-row">
+                <span class="detail-label">{{ 'topup.reviewNote' | translate }}</span>
+                <span class="detail-value">{{ note() }}</span>
+              </div>
+            }
+          </div>
+
+          <!-- Notice -->
+          <div class="rounded-md p-3 flex items-start gap-2"
+               style="background: var(--color-brand-light); border: 1px solid rgba(0,148,204,0.2)">
+            <span class="pi pi-info-circle mt-0.5 shrink-0 text-sm" style="color: var(--color-brand)"></span>
+            <p class="text-xs" style="color: var(--color-brand-dark)">{{ 'topup.notice' | translate }}</p>
+          </div>
+
+          <p-button
+            [label]="'topup.submitButton' | translate"
+            icon="pi pi-arrow-circle-up"
+            [loading]="submitting()"
+            (onClick)="submit()"
+            class="w-full"
+          />
+        </div>
+      </div>
+    }
+  }
+
+</div>

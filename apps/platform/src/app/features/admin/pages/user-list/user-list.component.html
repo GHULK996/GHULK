@@ -1,0 +1,203 @@
+<div class="flex flex-col gap-6">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ 'admin.userList.title' | translate }}</h1>
+      <p class="page-subtitle">{{ 'admin.userList.subtitle' | translate }}</p>
+    </div>
+    <div class="flex items-center gap-3 flex-wrap">
+      <!-- Status filter -->
+      <select
+        class="text-sm rounded-md px-3 py-1.5 border cursor-pointer"
+        style="height: 34px; border-color: var(--color-border); background: var(--color-surface); color: var(--color-text); outline: none;"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="onStatusChange($event)"
+      >
+        @for (opt of statusOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+      <!-- Search -->
+      <div class="relative">
+        <span class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-xs" style="color: var(--color-muted)"></span>
+        <input
+          pInputText
+          type="text"
+          [placeholder]="'admin.userList.searchPlaceholder' | translate"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="onSearchInput($event)"
+          class="pl-8"
+          style="height: 34px; font-size: 0.8125rem;"
+        />
+      </div>
+      <span class="text-xs font-semibold px-3 py-1.5 rounded"
+            style="background: var(--color-brand-light); color: var(--color-brand); border: 1px solid var(--color-accent-mid);">
+        {{ 'admin.userList.userCount' | translate : { count: users().length } }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Passkey reveal banner -->
+  @if (passkeyReveal()) {
+    <div class="rounded-md p-5" style="background: var(--color-success-light); border: 1px solid #bbf7d0; border-left: 4px solid var(--color-success);">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <span class="pi pi-key text-lg mt-0.5" style="color: var(--color-success)"></span>
+          <div>
+            <p class="font-semibold" style="color: #166534">
+              {{ 'admin.userList.passkeyRevealTitle' | translate : { username: passkeyReveal()!.username } }}
+            </p>
+            <p class="text-sm mt-1 mb-3" style="color: #166534; opacity: 0.8">{{ 'admin.userList.passkeyRevealEmailSent' | translate }}</p>
+            <div class="flex flex-col gap-1">
+              <span class="passkey-code bg-white rounded px-4 py-2 inline-block" style="color: #0f1215; border: 2px solid #86efac;">
+                {{ passkeyReveal()!.passkey }}
+              </span>
+              <span class="text-xs font-semibold mt-1" style="color: var(--color-danger)">
+                <span class="pi pi-exclamation-triangle mr-1"></span>{{ 'admin.userList.passkeyShareOnce' | translate }}
+              </span>
+            </div>
+          </div>
+        </div>
+        <button
+          (click)="dismissReveal()"
+          class="border-0 bg-transparent cursor-pointer text-sm rounded p-1"
+          style="color: #166534"
+        ><span class="pi pi-times"></span></button>
+      </div>
+    </div>
+  }
+
+  <!-- Loading skeleton -->
+  @if (loading()) {
+    <div class="flex flex-col gap-3">
+      @for (i of [1,2,3,4,5]; track i) {
+        <p-skeleton height="56px" borderRadius="8px" />
+      }
+    </div>
+  }
+
+  <!-- Error -->
+  @else if (error()) {
+    <p-message severity="error" class="w-full">{{ error() }}</p-message>
+  }
+
+  <!-- Empty state -->
+  @else if (users().length === 0) {
+    <div class="text-center py-16" style="color: var(--color-muted)">
+      <span class="pi pi-users text-5xl block mb-4" style="color: var(--color-border)"></span>
+      <h3 class="text-lg font-semibold mb-1" style="color: #475569">{{ 'admin.userList.emptyTitle' | translate }}</h3>
+      @if (searchQuery() || statusFilter()) {
+        <p class="text-sm">{{ 'admin.userList.emptyAdjustSearch' | translate }}</p>
+      } @else {
+        <p class="text-sm">{{ 'admin.userList.emptyNoUsersYet' | translate }}</p>
+      }
+    </div>
+  }
+
+  <!-- Table -->
+  @else {
+    <div class="card overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{{ 'admin.userList.tableColUser' | translate }}</th>
+            <th>{{ 'admin.userList.tableColUsername' | translate }}</th>
+            <th>{{ 'admin.userList.tableColEmail' | translate }}</th>
+            <th>{{ 'admin.userList.tableColRole' | translate }}</th>
+            <th>{{ 'admin.userList.tableColStatus' | translate }}</th>
+            <th>{{ 'admin.userList.tableColPasskey' | translate }}</th>
+            <th>{{ 'admin.userList.tableColJoined' | translate }}</th>
+            <th>{{ 'admin.userList.tableColActions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.id) {
+            <tr
+              [class.opacity-50]="actionLoading() === user.id || actionLoading() === user.id + '-passkey'"
+              [class.pointer-events-none]="actionLoading() === user.id || actionLoading() === user.id + '-passkey'"
+            >
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs shrink-0 text-white"
+                       style="background: var(--color-brand)">
+                    {{ user.firstName[0] }}{{ user.lastName[0] }}
+                  </div>
+                  <span class="font-medium" style="color: var(--color-text)">{{ user.firstName }} {{ user.lastName }}</span>
+                </div>
+              </td>
+              <td class="font-mono text-xs" style="color: var(--color-muted)">{{ user.username }}</td>
+              <td style="color: var(--color-muted)">{{ user.email }}</td>
+              <td>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded"
+                      [style.background]="user.role === 'ADMIN' ? 'var(--color-warning-light)' : '#f1f5f9'"
+                      [style.color]="user.role === 'ADMIN' ? 'var(--color-warning)' : 'var(--color-muted)'">
+                  {{ user.role }}
+                </span>
+              </td>
+              <td>
+                <span class="status-dot text-xs"
+                      [class.active]="user.status === 'ACTIVE'"
+                      [class.pending]="user.status === 'PENDING'"
+                      [class.rejected]="user.status === 'REJECTED'">
+                  {{ user.status }}
+                </span>
+              </td>
+              <td>
+                @if (user.passkey) {
+                  <span class="font-mono text-xs font-semibold" style="color: var(--color-success)" [title]="user.passkey">
+                    {{ user.passkey }}
+                  </span>
+                } @else {
+                  <span class="text-xs" style="color: var(--color-muted)">{{ 'admin.userList.passkeyNone' | translate }}</span>
+                }
+              </td>
+              <td style="color: var(--color-muted)">{{ user.createdAt | date:'MMM d, y' }}</td>
+              <td>
+                <div class="flex items-center gap-1.5">
+                  <p-button
+                    icon="pi pi-eye"
+                    severity="secondary"
+                    size="small"
+                    [outlined]="true"
+                    [title]="'admin.userList.buttonViewDetails' | translate"
+                    [routerLink]="'/admin/users/' + user.id"
+                  />
+                  @if (user.status === 'ACTIVE') {
+                    <p-button
+                      icon="pi pi-key"
+                      severity="secondary"
+                      size="small"
+                      [outlined]="true"
+                      [title]="'admin.userList.buttonPasskey' | translate"
+                      [loading]="actionLoading() === user.id + '-passkey'"
+                      (onClick)="regeneratePasskey(user)"
+                    />
+                  }
+                  @if (user.status === 'PENDING') {
+                    <p-button
+                      icon="pi pi-clock"
+                      severity="secondary"
+                      size="small"
+                      [outlined]="true"
+                      [title]="'admin.userList.buttonReview' | translate"
+                      routerLink="/admin/pending"
+                    />
+                  }
+                  <p-button
+                    icon="pi pi-trash"
+                    severity="danger"
+                    size="small"
+                    [outlined]="true"
+                    [loading]="actionLoading() === user.id"
+                    (onClick)="deleteUser(user)"
+                  />
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

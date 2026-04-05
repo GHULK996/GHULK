@@ -1,0 +1,68 @@
+{
+  "brand": "Plataforma Bancaria",
+  "footerRights": "Todos los derechos reservados",
+  "footerDisclaimer": "Este es un mensaje automático — por favor no respondas a este correo.",
+
+  "registrationConfirmation": {
+    "subject": "Registro Recibido — Plataforma Bancaria",
+    "preheader": "Su solicitud está en revisión.",
+    "headerTitle": "Registro Recibido",
+    "greeting": "Estimado/a {fullName},",
+    "body": "Gracias por enviar su registro. Su solicitud está siendo revisada por nuestro equipo de cumplimiento y gestión de cuentas. Este proceso suele tardar de 1 a 3 días hábiles.",
+    "statusLabel": "Estado",
+    "statusValue": "En Revisión",
+    "whatNext": "¿Qué sigue?",
+    "whatNextBody": "Una vez revisada su solicitud, recibirá un correo electrónico de seguimiento con el resultado. Si es aprobada, sus credenciales de inicio de sesión — incluyendo una clave de acceso segura — se proporcionarán en ese correo.",
+    "callout": "Por favor no responda a este correo. Si tiene alguna pregunta, contacte directamente a nuestro equipo de soporte."
+  },
+
+  "newRegistrationAlert": {
+    "subjectPrefix": "Nuevo Registro Pendiente —",
+    "preheaderSuffix": "está esperando aprobación.",
+    "headerTitle": "Nuevo Registro Pendiente",
+    "body": "Un nuevo usuario se ha registrado y está esperando tu aprobación.",
+    "instructions": "Por favor inicia sesión en el panel de administración para revisar y aprobar o rechazar esta solicitud.",
+    "buttonLabel": "Abrir Panel de Administración",
+    "labelFullName": "Nombre Completo",
+    "labelEmail": "Correo",
+    "labelUsername": "Usuario"
+  },
+
+  "approvalWithPasskey": {
+    "subject": "Tu cuenta ha sido aprobada — Plataforma Bancaria",
+    "preheader": "¡Buenas noticias — tu cuenta está lista!",
+    "headerTitle": "¡Cuenta Aprobada!",
+    "greeting": "¡Felicitaciones, {fullName}!",
+    "body": "Tu cuenta de Plataforma Bancaria ha sido aprobada. Ahora puedes iniciar sesión usando tu nombre de usuario, contraseña y la clave de acceso a continuación.",
+    "labelUsername": "Usuario",
+    "passkeyHeading": "Tu Clave de Acceso",
+    "callout": "Guarda esta clave ahora — la necesitarás cada vez que inicies sesión. No la compartas con nadie.",
+    "loginInstructions": "Para iniciar sesión necesitarás:",
+    "listUsername": "Tu nombre de usuario o correo electrónico",
+    "listPassword": "Tu contraseña",
+    "listPasskey": "Esta clave de acceso",
+    "buttonLabel": "Iniciar Sesión"
+  },
+
+  "rejectionNotice": {
+    "subject": "Tu solicitud de registro — Plataforma Bancaria",
+    "preheader": "Una actualización sobre tu registro.",
+    "headerTitle": "Actualización de Registro",
+    "greeting": "Hola, {fullName},",
+    "body": "Gracias por tu interés en la Plataforma Bancaria. Después de revisar tu solicitud de registro, lamentamos informarte que no podemos aprobar tu cuenta en este momento.",
+    "callout": "Si crees que esta decisión fue un error, o si tienes alguna pregunta, contacta a nuestro equipo de soporte."
+  },
+
+  "manualAccountCreated": {
+    "subject": "Tu cuenta de Plataforma Bancaria está lista",
+    "preheader": "Un administrador ha creado una cuenta para ti.",
+    "headerTitle": "Cuenta Creada",
+    "greeting": "¡Hola, {fullName}!",
+    "body": "Un administrador ha creado una cuenta de Plataforma Bancaria para ti. Usa las credenciales a continuación para iniciar sesión.",
+    "labelUsername": "Usuario",
+    "labelEmail": "Correo",
+    "passkeyHeading": "Tu Clave de Acceso",
+    "callout": "Guarda esta clave — la necesitarás cada vez que inicies sesión junto con tu nombre de usuario y contraseña.",
+    "buttonLabel": "Iniciar Sesión"
+  }
+}

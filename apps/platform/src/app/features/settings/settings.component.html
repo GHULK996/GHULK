@@ -1,0 +1,116 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ 'settings.title' | translate }}</h1>
+    <p class="page-subtitle">{{ 'settings.subtitle' | translate }}</p>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+
+  <!-- Personal Information -->
+  <div class="card p-4">
+    <div class="flex items-center gap-2 mb-5">
+      <span class="pi pi-user text-base" style="color: var(--color-brand)"></span>
+      <h2 class="text-base font-semibold m-0" style="color: var(--color-text)">{{ 'settings.personalInfo' | translate }}</h2>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <div>
+        <label for="firstName" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">{{ 'settings.firstName' | translate }}</label>
+        <input pInputText id="firstName" class="w-full"
+          [ngModel]="firstName()" (ngModelChange)="firstName.set($event)" />
+      </div>
+
+      <div>
+        <label for="lastName" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">{{ 'settings.lastName' | translate }}</label>
+        <input pInputText id="lastName" class="w-full"
+          [ngModel]="lastName()" (ngModelChange)="lastName.set($event)" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">{{ 'settings.email' | translate }}</label>
+        <input pInputText class="w-full" [value]="user()?.email ?? ''" [readonly]="true"
+          style="background: var(--color-bg); cursor: not-allowed;" />
+        <div class="text-xs mt-1" style="color: var(--color-muted)">{{ 'settings.emailHint' | translate }}</div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">{{ 'settings.username' | translate }}</label>
+        <input pInputText class="w-full" [value]="user()?.username ?? ''" [readonly]="true"
+          style="background: var(--color-bg); cursor: not-allowed;" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Preferences -->
+  <div class="card p-4">
+    <div class="flex items-center gap-2 mb-5">
+      <span class="pi pi-cog text-base" style="color: var(--color-brand)"></span>
+      <h2 class="text-base font-semibold m-0" style="color: var(--color-text)">{{ 'settings.preferences' | translate }}</h2>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <div>
+        <label for="prefCurrency" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">{{ 'settings.preferredCurrency' | translate }}</label>
+        <p-select
+          inputId="prefCurrency"
+          [options]="currencyOptions"
+          [ngModel]="preferredCurrency()"
+          (ngModelChange)="preferredCurrency.set($event)"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full"
+        />
+      </div>
+
+      <div>
+        <label for="prefLang" class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">{{ 'settings.preferredLanguage' | translate }}</label>
+        <p-select
+          inputId="prefLang"
+          [options]="languageOptions"
+          [ngModel]="preferredLanguage()"
+          (ngModelChange)="preferredLanguage.set($event)"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full"
+        />
+      </div>
+    </div>
+
+    <!-- Account Info (read only) -->
+    <div class="mt-6 pt-5" style="border-top: 1px solid var(--color-border)">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="pi pi-shield text-base" style="color: var(--color-brand)"></span>
+        <h2 class="text-base font-semibold m-0" style="color: var(--color-text)">{{ 'settings.accountInfo' | translate }}</h2>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <div class="flex justify-between items-center py-2 px-3 rounded-md" style="background: var(--color-bg)">
+          <span class="text-xs font-medium" style="color: var(--color-muted)">{{ 'settings.status' | translate }}</span>
+          <span class="status-dot active text-xs font-semibold" style="color: var(--color-success)">{{ user()?.status }}</span>
+        </div>
+        <div class="flex justify-between items-center py-2 px-3 rounded-md" style="background: var(--color-bg)">
+          <span class="text-xs font-medium" style="color: var(--color-muted)">{{ 'settings.memberSince' | translate }}</span>
+          <span class="text-xs font-semibold" style="color: var(--color-text)">{{ user()?.createdAt | date:'mediumDate' }}</span>
+        </div>
+        <div class="flex justify-between items-center py-2 px-3 rounded-md" style="background: var(--color-bg)">
+          <span class="text-xs font-medium" style="color: var(--color-muted)">{{ 'settings.passkey' | translate }}</span>
+          <span class="text-xs font-semibold" style="color: var(--color-success)">
+            <span class="pi pi-check-circle mr-1"></span>{{ 'settings.passkeyActive' | translate }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Save bar -->
+<div class="flex justify-end mt-6">
+  <p-button
+    [label]="'common.save' | translate"
+    icon="pi pi-check"
+    [loading]="saving()"
+    [disabled]="!hasChanges()"
+    (onClick)="save()"
+  />
+</div>

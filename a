@@ -1,0 +1,16 @@
+[33mcommit ffe827f414ce7534908f85a2efa9661e443b4992[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: GS <giorgisaluqvadze@gmail.com>
+Date:   Wed Sep 17 06:30:35 2025 -0700
+
+    add projects
+
+[33mcommit c5cd2ea9325e32d30726265d8a4b48e6acf12413[m
+Author: GS <giorgisaluqvadze@gmail.com>
+Date:   Wed Sep 17 02:58:29 2025 -0700
+
+    Initial commit
+    
+    To connect your workspace to Nx Cloud, push your repository
+    to your git hosting provider and go to the following URL:
+    
+    https://cloud.nx.app/connect/SjmDJsZKx5

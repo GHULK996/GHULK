@@ -1,0 +1,740 @@
+<div class="flex flex-col gap-6">
+
+  <!-- ── WELCOME HERO ─────────────────────────────────────────────────── -->
+  <div class="rounded-xl p-6 sm:p-8 relative overflow-hidden"
+       style="background: linear-gradient(135deg, var(--color-navy) 0%, #003a52 50%, var(--color-brand-dark) 100%); color: white;">
+    <div class="relative z-10">
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mb-1">
+        {{ 'dashboard.welcomeBack' | translate : { name: user()?.firstName } }}
+      </h1>
+      <p class="text-sm" style="color: rgba(255,255,255,0.6)">
+        {{ 'dashboard.heroSubtitle' | translate }}
+      </p>
+    </div>
+    <!-- Decorative circles -->
+    <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full" style="background: rgba(0,148,204,0.15)"></div>
+    <div class="absolute -bottom-8 -right-4 w-24 h-24 rounded-full" style="background: rgba(0,148,204,0.1)"></div>
+  </div>
+
+  @if (loading()) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      @for (i of [1,2,3,4]; track i) {
+        <p-skeleton height="100px" borderRadius="12px" />
+      }
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <p-skeleton height="200px" borderRadius="12px" />
+      <p-skeleton height="200px" borderRadius="12px" />
+    </div>
+    <p-skeleton height="300px" borderRadius="12px" />
+  } @else {
+
+    <!-- ── TOP STAT CARDS ───────────────────────────────────────────── -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Total Assets -->
+      <div class="card p-5 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-medium mb-2" style="color: var(--color-muted)">{{ 'dashboard.totalAssets' | translate }}</div>
+          <div class="text-2xl font-bold" style="color: var(--color-text)">
+            {{ formatBalance(grandTotal(), preferredCurrency) }}
+          </div>
+        </div>
+        <div class="w-11 h-11 rounded-lg flex items-center justify-center shrink-0"
+             style="background: var(--color-brand-light);">
+          <span class="pi pi-chart-line text-lg" style="color: var(--color-brand)"></span>
+        </div>
+      </div>
+
+      <!-- Total Accounts -->
+      <div class="card p-5 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-medium mb-2" style="color: var(--color-muted)">{{ 'dashboard.totalAccounts' | translate }}</div>
+          <div class="text-2xl font-bold" style="color: var(--color-text)">{{ accounts().length }}</div>
+        </div>
+        <div class="w-11 h-11 rounded-lg flex items-center justify-center shrink-0"
+             style="background: var(--color-success-light);">
+          <span class="pi pi-credit-card text-lg" style="color: var(--color-success)"></span>
+        </div>
+      </div>
+
+      <!-- Monthly Returns (investment earnings) -->
+      <div class="card p-5 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-medium mb-2" style="color: var(--color-muted)">{{ 'dashboard.investmentEarnings' | translate }}</div>
+          <div class="text-2xl font-bold" style="color: var(--color-success)">
+            {{ formatUsd(investmentStats().earningSoFar + investmentStats().totalEarned) }}
+          </div>
+        </div>
+        <div class="w-11 h-11 rounded-lg flex items-center justify-center shrink-0"
+             style="background: #fef3c7;">
+          <span class="pi pi-dollar text-lg" style="color: var(--color-warning)"></span>
+        </div>
+      </div>
+
+      <!-- Active Investments -->
+      <div class="card p-5 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-medium mb-2" style="color: var(--color-muted)">{{ 'dashboard.activeInvestments' | translate }}</div>
+          <div class="text-2xl font-bold" style="color: var(--color-text)">
+            {{ investmentStats().activeCount }}
+          </div>
+          @if (investmentStats().totalInvested > 0) {
+            <div class="text-xs mt-0.5" style="color: var(--color-muted)">
+              {{ 'dashboard.invested' | translate : { amount: formatUsd(investmentStats().totalInvested) } }}
+            </div>
+          }
+        </div>
+        <div class="w-11 h-11 rounded-lg flex items-center justify-center shrink-0"
+             style="background: #ede9fe;">
+          <span class="pi pi-chart-pie text-lg" style="color: #7c3aed"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ACCOUNTS SUMMARY BAR ─────────────────────────────────────── -->
+    <div class="rounded-xl p-5 sm:p-6"
+         style="background: linear-gradient(135deg, var(--color-navy) 0%, #003a52 100%); color: white;">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8">
+        <div class="shrink-0">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-1" style="color: rgba(255,255,255,0.5)">{{ 'dashboard.accountsSummary' | translate }}</div>
+          <div class="text-3xl font-bold">{{ formatBalance(grandTotal(), preferredCurrency) }}</div>
+        </div>
+        <div class="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <div class="rounded-lg p-3" style="background: rgba(255,255,255,0.08);">
+            <div class="text-xs" style="color: rgba(255,255,255,0.5)">{{ 'dashboard.totalAccounts' | translate }}</div>
+            <div class="text-lg font-bold mt-0.5">{{ accounts().length }}</div>
+          </div>
+          <div class="rounded-lg p-3" style="background: rgba(255,255,255,0.08);">
+            <div class="text-xs" style="color: rgba(255,255,255,0.5)">{{ 'dashboard.activeAccounts' | translate }}</div>
+            <div class="text-lg font-bold mt-0.5">{{ activeAccounts().length }}</div>
+          </div>
+          @if (summary()?.priorityAccount) {
+            <div class="rounded-lg p-3" style="background: rgba(255,255,255,0.08);">
+              <div class="text-xs" style="color: rgba(255,255,255,0.5)">{{ 'dashboard.primaryAccount' | translate }}</div>
+              <div class="text-sm font-semibold mt-0.5 truncate">{{ summary()!.priorityAccount!.name }}</div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Balances by currency -->
+      @if (balancesByCurrency().length > 0 || cryptoBalances().length > 0) {
+        <div class="mt-4 pt-4 border-t" style="border-color: rgba(255,255,255,0.1);">
+          <div class="text-xs font-medium mb-2" style="color: rgba(255,255,255,0.4)">{{ 'dashboard.balancesByCurrency' | translate }}</div>
+          <div class="flex flex-wrap gap-3">
+            @for (entry of balancesByCurrency(); track entry.currency) {
+              <div class="rounded-md px-4 py-2 flex items-center gap-3" style="background: rgba(255,255,255,0.08);">
+                <span class="text-xs font-semibold px-2 py-0.5 rounded" style="background: rgba(255,255,255,0.15);">
+                  {{ entry.currency }}
+                </span>
+                <span class="text-base font-bold">{{ formatBalance(entry.balance, entry.currency) }}</span>
+              </div>
+            }
+            @for (entry of cryptoBalances(); track entry.token) {
+              <div class="rounded-md px-4 py-2 flex flex-col gap-0.5" style="background: rgba(255,255,255,0.08);">
+                <div class="flex items-center gap-3">
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded" style="background: rgba(245,158,11,0.25); color: #fbbf24;">
+                    {{ entry.token }}
+                  </span>
+                  <span class="text-base font-bold">{{ cryptoService.formatTokenAmount(entry.balance, $any(entry.token)) }} {{ entry.token }}</span>
+                </div>
+                @if (cryptoService.getFiatValue($any(entry.token), entry.balance); as fiat) {
+                  <span class="text-xs" style="color: rgba(255,255,255,0.5);">≈ {{ formatBalance(fiat, preferredCurrency) }}</span>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- ── CASH FLOW CHART + INVESTMENT DONUT ───────────────────────── -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Cash Flow Chart (2/3 width) -->
+      <div class="card p-5 lg:col-span-2">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-base font-bold" style="color: var(--color-text)">{{ 'dashboard.cashFlowOverview' | translate }}</h3>
+            <p class="text-xs mt-0.5" style="color: var(--color-muted)">{{ 'dashboard.cashFlowSubtitle' | translate }}</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs" style="color: var(--color-muted)">
+            <span class="flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--color-brand)"></span>
+              {{ 'dashboard.income' | translate }}
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--color-danger)"></span>
+              {{ 'dashboard.expenses' | translate }}
+            </span>
+          </div>
+        </div>
+        <div style="height: 260px;">
+          <p-chart type="bar" [data]="profitChartData()" [options]="profitChartOptions" height="260px" />
+        </div>
+      </div>
+
+      <!-- Investment Donut (1/3 width) -->
+      <div class="card p-5">
+        <h3 class="text-base font-bold mb-1" style="color: var(--color-text)">{{ 'dashboard.investmentPortfolio' | translate }}</h3>
+        <p class="text-xs mb-4" style="color: var(--color-muted)">
+          {{ 'dashboard.totalInvestments' | translate : { count: investments().length } }}
+        </p>
+        @if (investmentDonutData()) {
+          <div style="height: 200px;">
+            <p-chart type="doughnut" [data]="investmentDonutData()!" [options]="donutOptions" height="200px" />
+          </div>
+        } @else {
+          <div class="flex flex-col items-center justify-center py-8" style="color: var(--color-muted)">
+            <span class="pi pi-chart-pie text-3xl mb-2" style="color: var(--color-border)"></span>
+            <p class="text-sm">{{ 'dashboard.noInvestmentsYet' | translate }}</p>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- ── TRANSACTIONS LAST 30 DAYS + PENDING ITEMS ────────────────── -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Transactions Summary -->
+      <div class="card overflow-hidden">
+        <div class="p-5 pb-0">
+          <h3 class="text-base font-bold" style="color: var(--color-brand)">{{ 'dashboard.transactionsSummary' | translate }}</h3>
+        </div>
+        <div class="p-5">
+          <div class="grid grid-cols-2 gap-3 mb-3">
+            <div class="rounded-lg p-3" style="background: var(--color-bg);">
+              <div class="text-xs" style="color: var(--color-muted)">{{ 'dashboard.totalTransactions' | translate }}</div>
+              <div class="text-lg font-bold mt-1" style="color: var(--color-brand)">{{ txStats().total }}</div>
+            </div>
+            <div class="rounded-lg p-3" style="background: var(--color-bg);">
+              <div class="text-xs" style="color: var(--color-muted)">{{ 'dashboard.averageSize' | translate }}</div>
+              <div class="text-lg font-bold mt-1" style="color: var(--color-brand)">{{ formatUsd(txStats().avgSize) }}</div>
+            </div>
+            <div class="rounded-lg p-3" style="background: var(--color-bg);">
+              <div class="text-xs" style="color: var(--color-muted)">{{ 'dashboard.totalIncome' | translate }}</div>
+              <div class="text-lg font-bold mt-1" style="color: var(--color-success)">{{ formatUsd(txStats().totalIncome) }}</div>
+            </div>
+            <div class="rounded-lg p-3" style="background: var(--color-bg);">
+              <div class="text-xs" style="color: var(--color-muted)">{{ 'dashboard.totalExpenses' | translate }}</div>
+              <div class="text-lg font-bold mt-1" style="color: var(--color-danger)">{{ formatUsd(txStats().totalExpenses) }}</div>
+            </div>
+          </div>
+          <div class="rounded-lg p-4" style="background: var(--color-navy); color: white;">
+            <div class="text-xs" style="color: rgba(255,255,255,0.5)">{{ 'dashboard.netCashFlow' | translate }}</div>
+            <div class="text-2xl font-bold mt-1"
+                 [style.color]="txStats().netCashFlow >= 0 ? '#4ade80' : '#f87171'">
+              {{ txStats().netCashFlow >= 0 ? '+' : '' }}{{ formatUsd(txStats().netCashFlow) }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Items -->
+      <div class="card overflow-hidden">
+        <div class="p-5 pb-0">
+          <h3 class="text-base font-bold" style="color: var(--color-warning)">{{ 'dashboard.pendingItems' | translate }}</h3>
+        </div>
+        <div class="p-5">
+          <div class="grid grid-cols-2 gap-3 mb-3">
+            <div class="rounded-lg p-3" style="background: var(--color-bg);">
+              <div class="text-xs" style="color: var(--color-muted)">{{ 'dashboard.pendingTopUps' | translate }}</div>
+              <div class="text-lg font-bold mt-1" style="color: var(--color-warning)">{{ pendingTopUps() }}</div>
+            </div>
+            <div class="rounded-lg p-3" style="background: var(--color-bg);">
+              <div class="text-xs" style="color: var(--color-muted)">{{ 'dashboard.pendingTransfers' | translate }}</div>
+              <div class="text-lg font-bold mt-1" style="color: var(--color-warning)">{{ pendingTransfers() }}</div>
+            </div>
+            <div class="rounded-lg p-3" style="background: var(--color-bg);">
+              <div class="text-xs" style="color: var(--color-muted)">{{ 'dashboard.investmentOffers' | translate }}</div>
+              <div class="text-lg font-bold mt-1" style="color: var(--color-brand)">{{ offeredInvestments().length }}</div>
+            </div>
+            <div class="rounded-lg p-3" style="background: var(--color-bg);">
+              <div class="text-xs" style="color: var(--color-muted)">{{ 'dashboard.activeInvestments' | translate }}</div>
+              <div class="text-lg font-bold mt-1" style="color: var(--color-success)">{{ activeInvestments().length }}</div>
+            </div>
+          </div>
+          <div class="rounded-lg p-4" style="background: var(--color-success-light); border: 1px solid rgba(21,128,61,0.15);">
+            <div class="text-xs" style="color: var(--color-muted)">{{ 'dashboard.totalInvestedActive' | translate }}</div>
+            <div class="text-2xl font-bold mt-1" style="color: var(--color-success)">
+              {{ formatUsd(investmentStats().totalInvested) }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── INVESTMENT OPPORTUNITIES ──────────────────────────────── -->
+    @if (offeredInvestments().length > 0) {
+      <section>
+        <div class="flex items-center gap-2 mb-4">
+          <span class="pi pi-sparkles text-lg" style="color: var(--color-warning)"></span>
+          <h2 class="text-lg font-bold" style="color: var(--color-text)">{{ 'dashboard.investmentOpportunities' | translate }}</h2>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full"
+                style="background: var(--color-warning-light); color: var(--color-warning)">
+            {{ 'dashboard.newCount' | translate : { count: offeredInvestments().length } }}
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          @for (inv of offeredInvestments(); track inv.id) {
+            <div class="card overflow-hidden">
+              <!-- Navy header bar -->
+              <div class="px-5 py-3 flex items-center justify-between"
+                   style="background: var(--color-navy); color: white;">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-8 h-8 rounded-md flex items-center justify-center shrink-0"
+                       style="background: rgba(255,255,255,0.1);">
+                    <span class="pi pi-sparkles text-sm" style="color: var(--color-accent)"></span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold truncate">{{ inv.title ?? ('dashboard.investmentOffer' | translate) }}</div>
+                    @if (inv.description) {
+                      <div class="text-xs truncate" style="color: rgba(255,255,255,0.5)">{{ inv.description }}</div>
+                    }
+                  </div>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded shrink-0 ml-3"
+                      style="background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.9);">
+                  {{ inv.roiPercentage }}% ROI
+                </span>
+              </div>
+              <!-- Content -->
+              <div class="p-4 sm:p-5">
+                <div class="flex flex-col lg:flex-row lg:items-center gap-4">
+                  <!-- Metrics -->
+                  <div class="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="flex items-center gap-3 rounded-lg px-3 py-2.5" style="background: var(--color-bg);">
+                      <div class="w-8 h-8 rounded-md flex items-center justify-center shrink-0"
+                           style="background: var(--color-brand-light);">
+                        <span class="pi pi-dollar text-xs" style="color: var(--color-brand)"></span>
+                      </div>
+                      <div>
+                        <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--color-muted)">{{ 'dashboard.invest' | translate }}</div>
+                        <div class="text-sm font-bold" style="color: var(--color-text)">{{ formatUsd(inv.amount) }}</div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-3 rounded-lg px-3 py-2.5" style="background: var(--color-bg);">
+                      <div class="w-8 h-8 rounded-md flex items-center justify-center shrink-0"
+                           style="background: var(--color-bg); border: 1px solid var(--color-border);">
+                        <span class="pi pi-calendar text-xs" style="color: var(--color-muted)"></span>
+                      </div>
+                      <div>
+                        <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--color-muted)">{{ 'dashboard.period' | translate }}</div>
+                        <div class="text-sm font-bold" style="color: var(--color-text)">{{ 'dashboard.days' | translate : { count: inv.periodDays } }}</div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-3 rounded-lg px-3 py-2.5" style="background: var(--color-bg);">
+                      <div class="w-8 h-8 rounded-md flex items-center justify-center shrink-0"
+                           style="background: var(--color-success-light);">
+                        <span class="pi pi-arrow-up text-xs" style="color: var(--color-success)"></span>
+                      </div>
+                      <div>
+                        <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--color-muted)">{{ 'dashboard.return' | translate }}</div>
+                        <div class="text-sm font-bold" style="color: var(--color-success)">+{{ formatUsd(inv.expectedReturn) }}</div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-3 rounded-lg px-3 py-2.5" style="background: var(--color-bg);">
+                      <div class="w-8 h-8 rounded-md flex items-center justify-center shrink-0"
+                           style="background: var(--color-brand-light);">
+                        <span class="pi pi-wallet text-xs" style="color: var(--color-brand)"></span>
+                      </div>
+                      <div>
+                        <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--color-muted)">{{ 'dashboard.payout' | translate }}</div>
+                        <div class="text-sm font-bold" style="color: var(--color-success)">{{ formatUsd(inv.amount + inv.expectedReturn) }}</div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Actions -->
+                  <div class="flex items-center gap-2 shrink-0">
+                    <p-button [label]="'dashboard.accept' | translate" icon="pi pi-check" size="small"
+                      (onClick)="openAcceptDialog(inv)" />
+                    <p-button [label]="'dashboard.decline' | translate" icon="pi pi-times" severity="secondary" [outlined]="true"
+                      size="small" (onClick)="declineInvestment(inv)" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- ── ACTIVE INVESTMENTS ─────────────────────────────────────── -->
+    @if (activeInvestments().length > 0) {
+      <section>
+        <div class="flex items-center gap-2 mb-4">
+          <span class="pi pi-chart-line text-lg" style="color: var(--color-brand)"></span>
+          <h2 class="text-lg font-bold" style="color: var(--color-text)">{{ 'dashboard.activeInvestments' | translate }}</h2>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full"
+                style="background: var(--color-brand-light); color: var(--color-brand)">
+            {{ activeInvestments().length }}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          @for (inv of activeInvestments(); track inv.id) {
+            <div class="card overflow-hidden">
+              <div class="p-4 pb-3" style="background: var(--color-navy); color: white;">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-sm font-semibold">{{ inv.title ?? ('dashboard.investment' | translate) }}</span>
+                  <span class="text-xs font-medium px-2 py-0.5 rounded-full"
+                        style="background: rgba(0,148,204,0.3); color: #7dd3fc;">
+                    {{ inv.roiPercentage }}% ROI
+                  </span>
+                </div>
+                <div class="w-full rounded-full h-2 mb-2" style="background: rgba(255,255,255,0.15);">
+                  <div class="h-2 rounded-full transition-all duration-500"
+                       style="background: var(--color-brand);"
+                       [style.width.%]="progressPercent(inv)">
+                  </div>
+                </div>
+                <div class="flex items-center justify-between text-xs" style="color: rgba(255,255,255,0.6);">
+                  <span>{{ 'dashboard.dayOfTotal' | translate : { elapsed: daysElapsed(inv), total: inv.periodDays } }}</span>
+                  <span>{{ 'dashboard.percentComplete' | translate : { percent: progressPercent(inv) } }}</span>
+                </div>
+              </div>
+              <div class="p-4">
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <div class="text-xs font-medium mb-1" style="color: var(--color-muted)">{{ 'dashboard.investedLabel' | translate }}</div>
+                    <div class="text-lg font-bold" style="color: var(--color-text)">{{ formatUsd(inv.amount) }}</div>
+                  </div>
+                  <div>
+                    <div class="text-xs font-medium mb-1" style="color: var(--color-muted)">{{ 'dashboard.expectedReturn' | translate }}</div>
+                    <div class="text-lg font-bold" style="color: var(--color-success)">+{{ formatUsd(inv.expectedReturn) }}</div>
+                  </div>
+                  <div>
+                    <div class="text-xs font-medium mb-1" style="color: var(--color-muted)">{{ 'dashboard.earnedSoFar' | translate }}</div>
+                    <div class="text-base font-bold" style="color: var(--color-brand)">+{{ formatUsd(earnedSoFar(inv)) }}</div>
+                  </div>
+                  <div>
+                    <div class="text-xs font-medium mb-1" style="color: var(--color-muted)">{{ 'dashboard.dailyInterest' | translate }}</div>
+                    <div class="text-base font-bold" style="color: var(--color-text)">+{{ formatUsd(dailyInterest(inv)) }}{{ 'dashboard.perDay' | translate }}</div>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between pt-3 border-t" style="border-color: var(--color-border);">
+                  <div class="flex items-center gap-4 text-xs" style="color: var(--color-muted);">
+                    <span><span class="pi pi-calendar mr-1"></span>{{ 'dashboard.matures' | translate }} {{ inv.maturityDate | date:'MMM d, y' }}</span>
+                    <span><span class="pi pi-clock mr-1"></span>{{ 'dashboard.daysLeft' | translate : { count: daysRemaining(inv) } }}</span>
+                  </div>
+                  @if (inv.sourceAccountName) {
+                    <span class="text-xs font-medium px-2 py-0.5 rounded"
+                          style="background: #f1f5f9; color: var(--color-muted)">{{ inv.sourceAccountName }}</span>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- ── RECENT TRANSACTIONS + ACTIVITY FEED ──────────────────────── -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Recent Transactions -->
+      <div class="card overflow-hidden">
+        <div class="flex items-center justify-between p-4 border-b" style="border-color: var(--color-border)">
+          <h3 class="text-base font-bold" style="color: var(--color-text)">{{ 'dashboard.recentTransactions' | translate }}</h3>
+          <p-button [label]="'dashboard.viewAll' | translate" icon="pi pi-arrow-right" severity="secondary" size="small"
+            [outlined]="true" routerLink="/accounts" iconPos="right" />
+        </div>
+        @if (recentTransactions().length === 0) {
+          <div class="text-center py-10" style="color: var(--color-muted)">
+            <span class="pi pi-inbox text-3xl block mb-2" style="color: var(--color-border)"></span>
+            <p class="text-sm">{{ 'dashboard.noTransactionsYet' | translate }}</p>
+          </div>
+        } @else {
+          <div class="flex flex-col">
+            @for (tx of recentTransactions().slice(0, 5); track tx.id) {
+              <div class="flex items-center gap-3 px-4 py-3 border-b last:border-b-0" style="border-color: var(--color-border);">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                     [style.background]="txTypeBg(tx.type)">
+                  <span class="pi text-sm"
+                        [class.pi-arrow-down]="tx.type === 'DEPOSIT'"
+                        [class.pi-arrow-up]="tx.type === 'WITHDRAWAL'"
+                        [class.pi-arrows-alt]="tx.type === 'TRANSFER'"
+                        [style.color]="txTypeColor(tx.type)"></span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-sm font-medium" style="color: var(--color-text)">{{ tx.type }}</div>
+                  <div class="text-xs truncate" style="color: var(--color-muted)">{{ tx.description ?? ('dashboard.noDescription' | translate) }}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-sm font-bold"
+                       [style.color]="tx.type === 'DEPOSIT' ? 'var(--color-success)' : 'var(--color-danger)'">
+                    {{ tx.type === 'DEPOSIT' ? '+' : '-' }}{{ formatTxAmount(tx) }}
+                  </div>
+                  <div class="text-xs" style="color: var(--color-muted)">{{ tx.date | date:'MMM d' }}</div>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Activity Feed -->
+      <div class="card overflow-hidden">
+        <div class="flex items-center justify-between p-4 border-b" style="border-color: var(--color-border)">
+          <h3 class="text-base font-bold" style="color: var(--color-text)">{{ 'dashboard.activityFeed' | translate }}</h3>
+          <span class="text-xs" style="color: var(--color-muted)">{{ 'dashboard.recentActivity' | translate }}</span>
+        </div>
+        <div class="flex flex-col p-4 gap-0">
+          <!-- Investment activities -->
+          @for (inv of investments().slice(0, 3); track inv.id) {
+            <div class="flex items-start gap-3 py-3 border-b last:border-b-0" style="border-color: var(--color-border);">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5"
+                   [style.background]="inv.status === 'ACTIVE' ? 'var(--color-brand-light)' : inv.status === 'COMPLETED' ? 'var(--color-success-light)' : inv.status === 'OFFERED' ? '#fef3c7' : 'var(--color-danger-light)'">
+                <span class="pi text-xs"
+                      [class.pi-chart-line]="inv.status === 'ACTIVE'"
+                      [class.pi-check]="inv.status === 'COMPLETED'"
+                      [class.pi-sparkles]="inv.status === 'OFFERED'"
+                      [class.pi-times]="inv.status === 'DECLINED' || inv.status === 'CANCELLED'"
+                      [style.color]="inv.status === 'ACTIVE' ? 'var(--color-brand)' : inv.status === 'COMPLETED' ? 'var(--color-success)' : inv.status === 'OFFERED' ? 'var(--color-warning)' : 'var(--color-danger)'">
+                </span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-medium" style="color: var(--color-text)">
+                  @switch (inv.status) {
+                    @case ('OFFERED') { {{ 'dashboard.investmentOffered' | translate }} }
+                    @case ('ACTIVE') { {{ 'dashboard.investmentActive' | translate }} }
+                    @case ('COMPLETED') { {{ 'dashboard.investmentMatured' | translate }} }
+                    @case ('DECLINED') { {{ 'dashboard.investmentDeclined' | translate }} }
+                    @case ('CANCELLED') { {{ 'dashboard.investmentCancelled' | translate }} }
+                  }
+                </div>
+                <div class="text-xs" style="color: var(--color-muted)">
+                  {{ inv.title ?? ('dashboard.investment' | translate) }} — {{ formatUsd(inv.amount) }}
+                </div>
+                <div class="text-xs mt-0.5" style="color: var(--color-muted)">
+                  {{ (inv.completedAt ?? inv.acceptedAt ?? inv.offeredAt) | date:'MMM d, y h:mm a' }}
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                @if (inv.status === 'COMPLETED') {
+                  <span class="text-sm font-bold" style="color: var(--color-success)">+{{ formatUsd(inv.expectedReturn) }}</span>
+                } @else if (inv.status === 'ACTIVE') {
+                  <span class="text-sm font-bold" style="color: var(--color-brand)">{{ progressPercent(inv) }}%</span>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Top-up activities -->
+          @for (req of topUpRequests().slice(0, 2); track req.id) {
+            <div class="flex items-start gap-3 py-3 border-b last:border-b-0" style="border-color: var(--color-border);">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5"
+                   [style.background]="req.status === 'APPROVED' ? 'var(--color-success-light)' : req.status === 'PENDING' ? '#fef3c7' : 'var(--color-danger-light)'">
+                <span class="pi pi-arrow-circle-up text-xs"
+                      [style.color]="req.status === 'APPROVED' ? 'var(--color-success)' : req.status === 'PENDING' ? 'var(--color-warning)' : 'var(--color-danger)'"></span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-medium" style="color: var(--color-text)">{{ 'dashboard.topUpStatus' | translate : { status: (req.status | lowercase) } }}</div>
+                <div class="text-xs" style="color: var(--color-muted)">{{ req.accountName }}</div>
+                <div class="text-xs mt-0.5" style="color: var(--color-muted)">{{ req.requestedAt | date:'MMM d, y' }}</div>
+              </div>
+              <span class="text-sm font-bold" style="color: var(--color-text)">{{ formatRequestAmount(req.amount, req.cryptoToken) }}</span>
+            </div>
+          }
+
+          @if (investments().length === 0 && topUpRequests().length === 0) {
+            <div class="text-center py-8" style="color: var(--color-muted)">
+              <span class="pi pi-clock text-2xl block mb-2" style="color: var(--color-border)"></span>
+              <p class="text-sm">{{ 'dashboard.noActivityYet' | translate }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MONTHLY INTEREST ──────────────────────────────────────────── -->
+    @if (interestInfos().length > 0) {
+      <section>
+        <div class="flex items-center gap-2 mb-4">
+          <span class="pi pi-percentage text-lg" style="color: var(--color-brand)"></span>
+          <h2 class="text-lg font-bold" style="color: var(--color-text)">{{ 'interest.title' | translate }}</h2>
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full"
+                style="background: var(--color-brand-light); color: var(--color-brand)">
+            {{ interestInfos().length }}
+          </span>
+        </div>
+
+        <!-- Summary bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+          <div class="card p-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+                 style="background: var(--color-brand-light);">
+              <span class="pi pi-dollar text-sm" style="color: var(--color-brand)"></span>
+            </div>
+            <div>
+              <div class="text-xs font-medium" style="color: var(--color-muted)">{{ 'interest.dailyEarnings' | translate }}</div>
+              <div class="text-lg font-bold" style="color: var(--color-brand)">+{{ formatUsd(totalDailyInterest()) }}{{ 'interest.perDay' | translate }}</div>
+            </div>
+          </div>
+          <div class="card p-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+                 style="background: var(--color-success-light);">
+              <span class="pi pi-chart-line text-sm" style="color: var(--color-success)"></span>
+            </div>
+            <div>
+              <div class="text-xs font-medium" style="color: var(--color-muted)">{{ 'interest.estimatedMonthly' | translate }}</div>
+              <div class="text-lg font-bold" style="color: var(--color-success)">+{{ formatUsd(totalMonthlyInterest()) }}{{ 'interest.perMonth' | translate }}</div>
+            </div>
+          </div>
+          <div class="card p-4 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+                 style="background: #fef3c7;">
+              <span class="pi pi-wallet text-sm" style="color: var(--color-warning)"></span>
+            </div>
+            <div>
+              <div class="text-xs font-medium" style="color: var(--color-muted)">{{ 'interest.accumulated' | translate }}</div>
+              <div class="text-lg font-bold" style="color: var(--color-warning)">+{{ formatUsd(totalAccumulatedInterest()) }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Per-account interest cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          @for (info of interestInfos(); track info.accountId) {
+            <div class="card overflow-hidden">
+              <div class="p-4 pb-3" style="background: var(--color-navy); color: white;">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="min-w-0">
+                    <span class="text-sm font-semibold truncate">{{ info.accountName }}</span>
+                    <span class="text-xs ml-2" style="color: rgba(255,255,255,0.5)">{{ info.accountType }} &middot; {{ info.currency }}</span>
+                  </div>
+                  <span class="text-xs font-medium px-2 py-0.5 rounded-full shrink-0"
+                        style="background: rgba(0,148,204,0.3); color: #7dd3fc;">
+                    {{ info.monthlyRate }}%{{ 'interest.perMonth' | translate }}
+                  </span>
+                </div>
+                <div class="w-full rounded-full h-2 mb-2" style="background: rgba(255,255,255,0.15);">
+                  <div class="h-2 rounded-full transition-all duration-500"
+                       style="background: var(--color-brand);"
+                       [style.width.%]="info.progressPercent">
+                  </div>
+                </div>
+                <div class="flex items-center justify-between text-xs" style="color: rgba(255,255,255,0.6);">
+                  <span>{{ 'interest.dayProgress' | translate : { current: info.daysSinceLastPayout, total: info.daysInCurrentCycle } }}</span>
+                  <span>{{ info.progressPercent }}%</span>
+                </div>
+              </div>
+              <div class="p-4">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <div class="text-xs font-medium mb-1" style="color: var(--color-muted)">{{ 'interest.dailyEarnings' | translate }}</div>
+                    <div class="text-base font-bold" style="color: var(--color-brand)">+{{ formatBalance(info.dailyEarnings, info.currency) }}</div>
+                  </div>
+                  <div>
+                    <div class="text-xs font-medium mb-1" style="color: var(--color-muted)">{{ 'interest.accumulated' | translate }}</div>
+                    <div class="text-base font-bold" style="color: var(--color-success)">+{{ formatBalance(info.accumulatedEarnings, info.currency) }}</div>
+                  </div>
+                  <div>
+                    <div class="text-xs font-medium mb-1" style="color: var(--color-muted)">{{ 'interest.estimatedMonthly' | translate }}</div>
+                    <div class="text-base font-bold" style="color: var(--color-text)">+{{ formatBalance(info.estimatedMonthlyEarnings, info.currency) }}</div>
+                  </div>
+                  <div>
+                    <div class="text-xs font-medium mb-1" style="color: var(--color-muted)">{{ 'interest.nextPayout' | translate }}</div>
+                    <div class="text-sm font-bold" style="color: var(--color-text)">{{ info.nextPayoutDate | date:'MMM d, y' }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- ── PROFILE INFO ─────────────────────────────────────────────── -->
+    <section>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card p-5 flex items-center gap-4">
+          <div class="w-9 h-9 rounded-md flex items-center justify-center shrink-0" style="background: var(--color-brand-light);">
+            <span class="pi pi-user" style="color: var(--color-brand)"></span>
+          </div>
+          <div class="min-w-0">
+            <div class="stat-label">{{ 'dashboard.statFullName' | translate }}</div>
+            <div class="font-semibold mt-0.5 truncate" style="color: var(--color-text)">{{ fullName }}</div>
+          </div>
+        </div>
+        <div class="card p-5 flex items-center gap-4">
+          <div class="w-9 h-9 rounded-md flex items-center justify-center shrink-0" style="background: var(--color-brand-light);">
+            <span class="pi pi-envelope" style="color: var(--color-brand)"></span>
+          </div>
+          <div class="min-w-0">
+            <div class="stat-label">{{ 'dashboard.statEmail' | translate }}</div>
+            <div class="font-semibold mt-0.5 truncate" style="color: var(--color-text)">{{ user()?.email }}</div>
+          </div>
+        </div>
+        <div class="card p-5 flex items-center gap-4">
+          <div class="w-9 h-9 rounded-md flex items-center justify-center shrink-0" style="background: var(--color-brand-light);">
+            <span class="pi pi-lock" style="color: var(--color-brand)"></span>
+          </div>
+          <div>
+            <div class="stat-label">{{ 'dashboard.statSecurity' | translate }}</div>
+            <div class="font-semibold mt-0.5" style="color: var(--color-text)">{{ 'dashboard.statPasskeyActive' | translate }}</div>
+          </div>
+        </div>
+        <div class="card p-5 flex items-center gap-4">
+          <div class="w-9 h-9 rounded-md flex items-center justify-center shrink-0" style="background: var(--color-success-light);">
+            <span class="pi pi-check-circle" style="color: var(--color-success)"></span>
+          </div>
+          <div>
+            <div class="stat-label">{{ 'dashboard.statStatus' | translate }}</div>
+            <div class="font-semibold mt-0.5" style="color: var(--color-success)">{{ 'dashboard.statusActive' | translate }}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+</div>
+
+<!-- Accept Investment Dialog -->
+<p-dialog
+  [header]="'dashboard.acceptInvestment' | translate"
+  [(visible)]="acceptDialogVisible"
+  [modal]="true"
+  [style]="{ width: '460px' }"
+  [closable]="!acceptDialogLoading()"
+>
+  @if (selectedInvestment(); as inv) {
+    <div class="flex flex-col gap-4">
+      <div class="rounded-md p-4" style="background: var(--color-bg); border: 1px solid var(--color-border);">
+        <div class="text-sm font-semibold mb-2" style="color: var(--color-text)">{{ inv.title ?? ('dashboard.investment' | translate) }}</div>
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div>
+            <div class="text-xs" style="color: var(--color-muted)">{{ 'dashboard.amount' | translate }}</div>
+            <div class="text-sm font-bold" style="color: var(--color-text)">{{ formatUsd(inv.amount) }}</div>
+          </div>
+          <div>
+            <div class="text-xs" style="color: var(--color-muted)">{{ 'dashboard.period' | translate }}</div>
+            <div class="text-sm font-bold" style="color: var(--color-text)">{{ 'dashboard.days' | translate : { count: inv.periodDays } }}</div>
+          </div>
+          <div>
+            <div class="text-xs" style="color: var(--color-muted)">{{ 'dashboard.return' | translate }}</div>
+            <div class="text-sm font-bold" style="color: var(--color-success)">+{{ formatUsd(inv.expectedReturn) }}</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-medium mb-1.5" style="color: var(--color-muted)">{{ 'dashboard.selectAccountLabel' | translate }}</label>
+        <p-select
+          [options]="accountOptions()"
+          [ngModel]="selectedAccountId()"
+          (ngModelChange)="selectedAccountId.set($event)"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="'dashboard.chooseAccount' | translate"
+          styleClass="w-full"
+        />
+        <div class="text-xs mt-1.5" style="color: var(--color-muted)">
+          {{ 'dashboard.frozenUntilMaturity' | translate : { amount: formatUsd(inv.amount) } }}
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-2">
+        <p-button [label]="'common.cancel' | translate" severity="secondary" [outlined]="true" size="small"
+          [disabled]="acceptDialogLoading()" (onClick)="acceptDialogVisible.set(false)" />
+        <p-button [label]="'dashboard.acceptAndInvest' | translate" icon="pi pi-check" size="small"
+          [loading]="acceptDialogLoading()" [disabled]="!selectedAccountId()" (onClick)="confirmAccept()" />
+      </div>
+    </div>
+  }
+</p-dialog>

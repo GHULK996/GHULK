@@ -1,0 +1,141 @@
+<div class="auth-page">
+  <!-- Decorative background -->
+  <div class="auth-grid"></div>
+  <div class="auth-orb auth-orb--1"></div>
+  <div class="auth-orb auth-orb--2"></div>
+
+  <div class="auth-card">
+    <!-- Header -->
+    <div class="text-center mb-6">
+      <a routerLink="/landing" class="inline-flex items-center justify-center gap-2 mb-3 no-underline">
+        <span class="pi pi-building-columns text-2xl" style="color: var(--color-brand)"></span>
+      </a>
+      <h1 class="text-lg font-bold tracking-tight" style="color: var(--color-text)">{{ 'common.appName' | translate }}</h1>
+      <p class="mt-0.5 text-sm" style="color: var(--color-muted)">{{ 'auth.login.subtitle' | translate }}</p>
+    </div>
+
+    <form [formGroup]="form" novalidate class="flex flex-col gap-5" (ngSubmit)="submit()">
+
+      @if (error()) {
+        <p-message severity="error" class="w-full">{{ error() }}</p-message>
+      }
+
+      <!-- Step 1: Identifier + Password -->
+      @if (step() === 1) {
+        <div class="flex flex-col gap-5 auth-step-animate">
+          <!-- Identifier -->
+          <div class="flex flex-col gap-1.5">
+            <label for="identifier" class="auth-label">{{ 'auth.login.usernameOrEmailLabel' | translate }}</label>
+            <input
+              pInputText
+              id="identifier"
+              type="text"
+              formControlName="identifier"
+              [placeholder]="'auth.login.usernameOrEmailPlaceholder' | translate"
+              autocomplete="username"
+              class="w-full"
+            />
+            @if (identifier.invalid && identifier.touched) {
+              <span class="text-xs" style="color: var(--color-danger)">{{ 'auth.login.usernameOrEmailRequired' | translate }}</span>
+            }
+          </div>
+
+          <!-- Password -->
+          <div class="flex flex-col gap-1.5">
+            <label for="password" class="auth-label">{{ 'auth.login.passwordLabel' | translate }}</label>
+            <p-password
+              inputId="password"
+              formControlName="password"
+              [placeholder]="'auth.login.passwordPlaceholder' | translate"
+              [toggleMask]="true"
+              [feedback]="false"
+              class="w-full"
+              inputStyleClass="w-full"
+              autocomplete="current-password"
+            />
+            @if (password.invalid && password.touched) {
+              <span class="text-xs" style="color: var(--color-danger)">{{ 'auth.login.passwordRequired' | translate }}</span>
+            }
+          </div>
+
+          <p-button
+            type="submit"
+            [label]="'auth.login.continueButton' | translate"
+            icon="pi pi-arrow-right"
+            iconPos="right"
+            [loading]="loading()"
+            styleClass="w-full"
+            class="w-full mt-2"
+          />
+        </div>
+      }
+
+      <!-- Step 2: Passkey -->
+      @if (step() === 2) {
+        <div class="flex flex-col gap-5 auth-step-animate">
+          <!-- User context -->
+          <div class="flex items-center gap-3 rounded-lg p-3" style="background: var(--color-brand-light); border: 1px solid var(--color-accent-mid)">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background: var(--color-brand); color: white">
+              <span class="pi pi-user text-sm"></span>
+            </div>
+            <div>
+              <div class="text-sm font-semibold" style="color: var(--color-text)">{{ identifier.value }}</div>
+              <div class="text-xs" style="color: var(--color-muted)">{{ 'auth.login.credentialsVerified' | translate }}</div>
+            </div>
+          </div>
+
+          <!-- Passkey -->
+          <div class="flex flex-col gap-1.5">
+            <label for="passkey" class="auth-label">
+              {{ 'auth.login.passkeyLabel' | translate }}
+            </label>
+            <p-password
+              inputId="passkey"
+              formControlName="passkey"
+              placeholder="XXXXXXXX"
+              [toggleMask]="true"
+              [feedback]="false"
+              class="w-full"
+              inputStyleClass="w-full font-mono tracking-widest"
+              autocomplete="one-time-code"
+            />
+            <span class="text-xs" style="color: var(--color-muted)">{{ 'auth.login.passkeyHint' | translate }}</span>
+            @if (passkey.invalid && passkey.touched) {
+              <span class="text-xs" style="color: var(--color-danger)">{{ 'auth.login.passkeyRequired' | translate }}</span>
+            }
+          </div>
+
+          <div class="flex gap-3 mt-2">
+            <p-button
+              type="button"
+              [label]="'auth.login.backButton' | translate"
+              severity="secondary"
+              [outlined]="true"
+              icon="pi pi-arrow-left"
+              styleClass="w-full"
+              class="flex-1"
+              (onClick)="goBack()"
+            />
+            <p-button
+              type="submit"
+              [label]="'auth.login.submitButton' | translate"
+              [loading]="loading()"
+              styleClass="w-full"
+              class="flex-1"
+            />
+          </div>
+        </div>
+      }
+
+    </form>
+
+    <div class="flex items-center justify-center gap-4 mt-6" style="color: var(--color-muted)">
+      <p class="text-sm m-0">
+        {{ 'auth.login.noAccount' | translate }}
+        <a routerLink="/auth/register" class="font-semibold hover:underline" style="color: var(--color-brand)">{{ 'auth.login.requestAccess' | translate }}</a>
+      </p>
+      <span style="width: 1px; height: 16px; background: var(--color-border)"></span>
+      <app-lang-switcher />
+    </div>
+  </div>
+</div>

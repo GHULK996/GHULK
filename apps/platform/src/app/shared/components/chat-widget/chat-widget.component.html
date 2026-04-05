@@ -1,0 +1,134 @@
+<!-- Floating Chat Button -->
+<button class="chat-fab" (click)="toggleChat()" [attr.aria-label]="'chat.title' | translate">
+  <span class="pi" [class.pi-comments]="!open()" [class.pi-times]="open()"></span>
+  @if (unreadCount() > 0 && !open()) {
+    <span class="chat-badge">{{ unreadCount() > 9 ? '9+' : unreadCount() }}</span>
+  }
+</button>
+
+<!-- Chat Panel -->
+@if (open()) {
+  <div class="chat-panel">
+    <!-- Header -->
+    <div class="chat-header">
+      <div class="flex items-center gap-2">
+        <span class="pi pi-comments"></span>
+        <span class="font-semibold">{{ 'chat.title' | translate }}</span>
+      </div>
+      <button class="chat-header-btn" (click)="toggleChat()">
+        <span class="pi pi-times"></span>
+      </button>
+    </div>
+
+    <!-- Messages -->
+    <div class="chat-messages" #messagesContainer>
+      @if (messages().length === 0) {
+        <div class="chat-empty">
+          <span class="pi pi-comments" style="font-size: 2rem; color: var(--color-muted)"></span>
+          <p>{{ 'chat.noMessages' | translate }}</p>
+        </div>
+      }
+
+      @for (msg of messages(); track trackMessage($index, msg)) {
+        <div class="chat-msg" [class.own]="isOwnMessage(msg)" [class.other]="!isOwnMessage(msg)">
+          <div class="chat-bubble">
+            <!-- File attachment -->
+            @if (msg.fileUrl) {
+              @if (isImageFile(msg)) {
+                <a [href]="'http://localhost:3000' + msg.fileUrl" target="_blank" rel="noopener" class="chat-img-link">
+                  <img [src]="'http://localhost:3000' + msg.fileUrl" [alt]="msg.fileName" class="chat-img" />
+                </a>
+              } @else {
+                <a [href]="'http://localhost:3000' + msg.fileUrl" target="_blank" rel="noopener" class="chat-file-card">
+                  <span class="pi {{ getFileIcon(msg.fileType) }} text-lg"></span>
+                  <div class="chat-file-info">
+                    <span class="chat-file-name">{{ msg.fileName }}</span>
+                    @if (msg.fileSize) {
+                      <span class="chat-file-size">{{ formatFileSize(msg.fileSize) }}</span>
+                    }
+                  </div>
+                  <span class="pi pi-download text-sm"></span>
+                </a>
+              }
+            }
+
+            <!-- Text content -->
+            @if (msg.content) {
+              <div class="chat-text">{{ msg.content }}</div>
+            }
+
+            <div class="chat-meta">
+              <span class="chat-time">{{ msg.createdAt | date:'shortTime' }}</span>
+              @if (isOwnMessage(msg)) {
+                <span
+                  class="chat-status"
+                  [class.delivered]="getMessageStatus(msg) === 'delivered'"
+                  [class.read]="getMessageStatus(msg) === 'read'"
+                >
+                  <span class="chat-check">&#10003;</span>
+                  @if (getMessageStatus(msg) !== 'sent') {
+                    <span class="chat-check second">&#10003;</span>
+                  }
+                </span>
+              }
+              <button class="chat-copy-btn" [class.copied]="copiedMessageId() === msg.id" (click)="copyMessage(msg)">
+                @if (copiedMessageId() === msg.id) {
+                  <span class="pi pi-check"></span>
+                  <span class="chat-copied-label">{{ 'chat.copied' | translate }}</span>
+                } @else {
+                  <span class="pi pi-copy"></span>
+                }
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Typing indicator -->
+      @if (typingIndicator() && typingIndicator()!.role === 'ADMIN') {
+        <div class="chat-msg other">
+          <div class="chat-bubble chat-typing">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Pending file preview -->
+    @if (pendingFile()) {
+      <div class="chat-pending-file">
+        <span class="pi pi-paperclip"></span>
+        <span class="chat-pending-name">{{ pendingFile()!.name }}</span>
+        <button class="chat-pending-remove" (click)="removePendingFile()">
+          <span class="pi pi-times"></span>
+        </button>
+      </div>
+    }
+
+    <!-- Input area -->
+    <div class="chat-input-area">
+      <input type="file" #fileInput (change)="onFileSelected($event)" style="display:none"
+        accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+      <button class="chat-attach-btn" (click)="triggerFileInput()" [disabled]="uploading()">
+        <span class="pi pi-paperclip"></span>
+      </button>
+      <input
+        class="chat-input"
+        type="text"
+        [(ngModel)]="messageText"
+        (keydown)="onKeydown($event)"
+        [placeholder]="'chat.placeholder' | translate"
+        [disabled]="uploading()"
+      />
+      <button class="chat-send-btn" (click)="sendMessage()" [disabled]="uploading() && !pendingFile()">
+        @if (uploading()) {
+          <span class="pi pi-spin pi-spinner"></span>
+        } @else {
+          <span class="pi pi-send"></span>
+        }
+      </button>
+    </div>
+  </div>
+}

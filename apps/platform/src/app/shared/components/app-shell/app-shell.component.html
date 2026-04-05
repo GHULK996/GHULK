@@ -1,0 +1,112 @@
+<!-- Global PrimeNG overlays -->
+<p-confirmdialog />
+<p-toast position="top-right" />
+
+<div class="app-layout">
+
+  <!-- ── Sidebar ──────────────────────────────────────────────────────────────── -->
+  <aside class="app-sidebar"
+         [class.collapsed]="collapsed() && !mobileOpen()"
+         [class.mobile-open]="mobileOpen()">
+
+    <!-- Brand -->
+    <div class="flex items-center gap-3 border-b border-white/10 px-2" style="min-height: 56px;">
+      <div class="sidebar-link hover:bg-transparent w-full">
+        <span class="pi pi-building-columns text-base shrink-0 w-5 text-center" style="color: var(--color-brand)"></span>
+        <span class="sidebar-brand-label font-bold text-sm tracking-wide" style="color: rgba(255,255,255,0.92); white-space: nowrap; overflow: hidden;">
+          {{ brandLabel() }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="flex-1 flex flex-col gap-0.5 p-2 pt-0">
+      @for (item of navItems(); track item.link) {
+        <a [routerLink]="item.link" routerLinkActive="active" class="sidebar-link">
+          <span class="pi {{ item.icon }} text-base shrink-0 w-5 text-center"></span>
+          <span class="link-label">{{ item.labelKey | translate }}</span>
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <!-- Mobile backdrop -->
+  @if (mobileOpen()) {
+    <div class="sidebar-overlay-backdrop"
+         tabindex="0" role="button" aria-label="Close sidebar"
+         (click)="mobileOpen.set(false)"
+         (keyup.enter)="mobileOpen.set(false)">
+    </div>
+  }
+
+  <!-- ── Main column ──────────────────────────────────────────────────────────── -->
+  <div class="flex flex-col flex-1 min-w-0" style="min-height: 100vh;">
+
+    <!-- Top header -->
+    <header class="app-topbar">
+      <button
+        (click)="toggleSidebar()"
+        class="flex items-center justify-center w-9 h-9 rounded-lg border-0 bg-transparent cursor-pointer transition-colors"
+        style="color: var(--color-muted)"
+        title="Toggle sidebar"
+      >
+        <span class="pi pi-bars text-base"></span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <app-lang-switcher />
+
+        <!-- User menu -->
+        <div class="relative">
+          <button
+            (click)="userMenuOpen.set(!userMenuOpen())"
+            class="flex items-center gap-2 px-2 py-1.5 rounded-lg border-0 bg-transparent cursor-pointer transition-colors"
+            style="color: var(--color-text)"
+          >
+            <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0"
+                 style="background: var(--color-brand)">
+              {{ userInitials }}
+            </div>
+            <span class="hidden sm:block text-sm font-semibold">{{ userName }}</span>
+            <span class="pi pi-chevron-down text-xs" style="color: var(--color-muted)"></span>
+          </button>
+
+          @if (userMenuOpen()) {
+            <div class="fixed inset-0 z-10"
+                 tabindex="0" role="button" aria-label="Close menu"
+                 (click)="userMenuOpen.set(false)"
+                 (keyup.enter)="userMenuOpen.set(false)">
+            </div>
+            <div class="absolute right-0 mt-1 w-48 rounded-lg shadow-lg border overflow-hidden z-20"
+                 style="top: 100%; background: var(--color-surface); border-color: var(--color-border);">
+              <div class="px-4 py-3 border-b" style="border-color: var(--color-border)">
+                <div class="text-sm font-semibold" style="color: var(--color-text)">{{ userName }}</div>
+                @if (userRoleKey()) {
+                  <div class="text-xs mt-0.5" style="color: var(--color-muted)">{{ userRoleKey() | translate }}</div>
+                }
+              </div>
+              <button
+                (click)="logout(); userMenuOpen.set(false)"
+                class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-2 cursor-pointer border-0 bg-transparent transition-colors"
+                style="color: var(--color-danger)"
+              >
+                <span class="pi pi-sign-out text-sm"></span>
+                {{ 'common.signOut' | translate }}
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <main class="app-main">
+      <router-outlet />
+    </main>
+
+    <!-- Chat widget (user panel only) -->
+    @if (!isAdmin) {
+      <app-chat-widget />
+    }
+  </div>
+</div>

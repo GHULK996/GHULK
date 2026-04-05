@@ -1,0 +1,92 @@
+<div class="flex flex-col gap-6">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Platform Settings</h1>
+      <p class="page-subtitle">Configure top-up payment details and limits</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p-skeleton height="400px" borderRadius="8px" />
+  } @else if (error()) {
+    <p-message severity="error">{{ error() }}</p-message>
+  } @else {
+    <div class="flex flex-col gap-6 max-w-2xl">
+
+      <!-- General -->
+      <div class="card p-6 flex flex-col gap-5">
+        <h2 class="section-title">General</h2>
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">Minimum Top-Up Amount</label>
+          <p-inputnumber
+            [ngModel]="topUpMinAmount()"
+            (ngModelChange)="topUpMinAmount.set($event)"
+            [maxFractionDigits]="2"
+            [min]="1"
+            class="w-full"
+            inputStyleClass="w-full"
+          />
+        </div>
+      </div>
+
+      <!-- Bank Transfer -->
+      <div class="card p-6 flex flex-col gap-5">
+        <div class="flex items-center gap-2">
+          <span class="pi pi-building-columns" style="color: var(--color-brand)"></span>
+          <h2 class="section-title">Bank Transfer Details</h2>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">IBAN</label>
+          <input pInputText type="text" [ngModel]="bankIban()" (ngModelChange)="bankIban.set($event)" class="w-full" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">BIC</label>
+          <input pInputText type="text" [ngModel]="bankBic()" (ngModelChange)="bankBic.set($event)" class="w-full" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">Beneficiary Name</label>
+          <input pInputText type="text" [ngModel]="bankBeneficiaryName()" (ngModelChange)="bankBeneficiaryName.set($event)" class="w-full" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">Reference</label>
+          <input pInputText type="text" [ngModel]="bankReference()" (ngModelChange)="bankReference.set($event)" class="w-full" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">Bank Name</label>
+          <input pInputText type="text" [ngModel]="bankName()" (ngModelChange)="bankName.set($event)" class="w-full" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">Bank Address</label>
+          <input pInputText type="text" [ngModel]="bankAddress()" (ngModelChange)="bankAddress.set($event)" class="w-full" />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">Client Address</label>
+          <input pInputText type="text" [ngModel]="clientAddress()" (ngModelChange)="clientAddress.set($event)" class="w-full" />
+        </div>
+      </div>
+
+      <!-- Crypto -->
+      <div class="card p-6 flex flex-col gap-5">
+        <div class="flex items-center gap-2">
+          <span class="pi pi-bitcoin" style="color: var(--color-brand)"></span>
+          <h2 class="section-title">Crypto Wallet</h2>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-muted)">Wallet Address</label>
+          <input pInputText type="text" [ngModel]="cryptoWalletAddress()" (ngModelChange)="cryptoWalletAddress.set($event)" placeholder="e.g. 0x1234..." class="w-full" />
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <p-button label="Save Settings" icon="pi pi-check" [loading]="saving()" (onClick)="save()" />
+      </div>
+    </div>
+  }
+</div>

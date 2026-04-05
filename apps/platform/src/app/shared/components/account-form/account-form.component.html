@@ -1,0 +1,89 @@
+<p-dialog
+  [header]="headerKey | translate"
+  [modal]="true"
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  [style]="{ width: '480px' }"
+  appendTo="body"
+>
+  <div class="form-sections">
+    <!-- Account Type -->
+    <div class="form-section">
+      <p class="section-label">{{ 'accounts.create.typeLabel' | translate }}</p>
+      <div class="card-grid four-col">
+        @for (opt of typeOptions; track opt.value) {
+          <button
+            type="button"
+            class="selection-card compact"
+            [class.selected]="type() === opt.value"
+            (click)="selectType(opt.value)"
+          >
+            <i class="pi {{ typeIcon(opt.value) }} card-icon"></i>
+            <span class="card-label">{{ opt.value }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Account Name -->
+    <div class="form-section">
+      <p class="section-label">{{ 'accounts.create.nameLabel' | translate }}</p>
+      <input
+        pInputText
+        [placeholder]="'accounts.create.namePlaceholder' | translate"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event)"
+        class="w-full"
+      />
+    </div>
+
+    <!-- Currency / Token (appears after type is chosen) -->
+    @if (type()) {
+      <div class="form-section">
+        <p class="section-label">{{ (isCrypto ? 'accounts.create.tokenLabel' : 'accounts.create.currencyLabel') | translate }}</p>
+        <div class="card-grid" [class.three-col]="!isCrypto">
+          @if (isCrypto) {
+            @for (opt of cryptoTokenOptions; track opt.value) {
+              <button
+                type="button"
+                class="selection-card compact"
+                [class.selected]="cryptoToken() === opt.value"
+                (click)="selectToken(opt.value)"
+              >
+                <i class="pi {{ tokenIcon(opt.value) }} card-icon"></i>
+                <span class="card-label">{{ opt.value }}</span>
+              </button>
+            }
+          } @else {
+            @for (opt of currencyOptions; track opt.value) {
+              <button
+                type="button"
+                class="selection-card compact"
+                [class.selected]="currency() === opt.value"
+                (click)="selectCurrency(opt.value)"
+              >
+                <i class="pi {{ currencyIcon(opt.value) }} card-icon"></i>
+                <span class="card-label">{{ opt.label }}</span>
+              </button>
+            }
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <ng-template #footer>
+    <p-button
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="cancel()"
+    />
+    <p-button
+      [label]="(isEditMode ? 'common.save' : 'accounts.create.submit') | translate"
+      [loading]="loading()"
+      [disabled]="!isValid"
+      (onClick)="submit()"
+    />
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,143 @@
+<div class="flex flex-col gap-6">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ 'accounts.title' | translate }}</h1>
+      <p class="page-subtitle">{{ 'accounts.subtitle' | translate }}</p>
+    </div>
+    <p-button
+      [label]="'accounts.newAccount' | translate"
+      icon="pi pi-plus"
+      (onClick)="openCreateDialog()"
+    />
+  </div>
+
+  @if (loading()) {
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      @for (i of [1,2,3]; track i) { <p-skeleton height="88px" borderRadius="8px" /> }
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      @for (i of [1,2,3]; track i) { <p-skeleton height="160px" borderRadius="8px" /> }
+    </div>
+  }
+
+  @else if (error()) {
+    <p-message severity="error">{{ error() }}</p-message>
+  }
+
+  @else {
+    <!-- Summary bar -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="stat-card" style="border-left: 3px solid var(--color-brand);">
+        <div class="stat-label">{{ 'accounts.summary.totalBalance' | translate }}</div>
+        <div class="stat-value">
+          @if (totalBalance()) { {{ formatBalance(totalBalance()!.amount, totalBalance()!.currency) }} }
+          @else { $0.00 }
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">{{ 'accounts.summary.activeAccounts' | translate }}</div>
+        <div class="stat-value">{{ summary()?.activeAccountsCount ?? 0 }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">{{ 'accounts.summary.priorityAccount' | translate }}</div>
+        @if (summary()?.priorityAccount) {
+          <div class="font-semibold truncate" style="color: var(--color-text)">{{ summary()!.priorityAccount!.name }}</div>
+          <div class="stat-sub">{{ summary()!.priorityAccount!.type }} &middot; {{ summary()!.priorityAccount!.currency }}</div>
+        } @else {
+          <div class="stat-sub">{{ 'accounts.summary.noPriority' | translate }}</div>
+        }
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    @if (accounts().length === 0) {
+      <div class="text-center py-20" style="color: var(--color-muted)">
+        <span class="pi pi-credit-card text-5xl block mb-4" style="color: var(--color-border)"></span>
+        <h3 class="text-lg font-semibold mb-1" style="color: #475569">{{ 'accounts.empty.title' | translate }}</h3>
+        <p class="text-sm mb-6">{{ 'accounts.empty.subtitle' | translate }}</p>
+        <p-button [label]="'accounts.newAccount' | translate" icon="pi pi-plus" (onClick)="openCreateDialog()" />
+      </div>
+    } @else {
+      <!-- Account cards grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        @for (account of accounts(); track account.id) {
+          <div
+            class="card account-card-selectable flex flex-col cursor-pointer"
+            [class.account-card-priority]="account.isPriority"
+            (click)="goToDetail(account)"
+            role="button"
+            tabindex="0"
+            (keydown.enter)="goToDetail(account)"
+          >
+            <div class="p-5 flex-1 flex flex-col gap-3">
+
+              <!-- Top: name + status badge -->
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-semibold text-sm truncate" style="color: var(--color-text)">{{ account.name }}</div>
+                  <div class="text-xs mt-0.5" style="color: var(--color-muted)">{{ typeLabel(account.type) }}</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="status-dot text-xs"
+                    [class.active]="account.isActive"
+                    [class.inactive]="!account.isActive">
+                    {{ (account.isActive ? 'accounts.card.active' : 'accounts.card.inactive') | translate }}
+                  </span>
+                  @if (account.isPriority) {
+                    <span class="pi pi-star-fill text-xs" style="color: var(--color-brand)"></span>
+                  }
+                </div>
+              </div>
+
+              <!-- Balance with eye toggle -->
+              <div>
+                <div class="text-xs uppercase tracking-wide mb-1" style="color: var(--color-muted)">{{ 'accounts.card.balance' | translate }}</div>
+                <div class="flex items-center gap-2">
+                  <div class="text-2xl font-bold tracking-tight flex-1" style="color: var(--color-text)">
+                    @if (isVisible(account.id)) {
+                      @if (account.type === 'CRYPTO' && account.cryptoToken) {
+                        {{ formatCryptoBalance(account) }}
+                      } @else {
+                        {{ formatBalance(account.balance, account.currency) }}
+                      }
+                    } @else {
+                      <span style="letter-spacing: 3px; color: var(--color-muted); font-size: 1.1rem">••••••</span>
+                    }
+                  </div>
+                  <button
+                    class="flex items-center justify-center w-7 h-7 rounded border-0 bg-transparent cursor-pointer"
+                    style="color: var(--color-muted)"
+                    (click)="toggleBalance(account.id, $event)"
+                    [title]="isVisible(account.id) ? 'Hide balance' : 'Show balance'"
+                  >
+                    <span class="pi text-sm"
+                      [class.pi-eye]="!isVisible(account.id)"
+                      [class.pi-eye-slash]="isVisible(account.id)"></span>
+                  </button>
+                </div>
+                @if (account.type === 'CRYPTO' && account.cryptoToken && isVisible(account.id)) {
+                  @if (getCryptoFiatValue(account); as fiatVal) {
+                    <div class="text-xs mt-0.5" style="color: var(--color-muted)">
+                      ≈ {{ formatBalance(fiatVal, preferredCurrency) }}
+                    </div>
+                  }
+                } @else {
+                  <div class="text-xs mt-0.5" style="color: var(--color-muted)">{{ account.currency }}</div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>
+
+<!-- Create Account Dialog -->
+<app-account-form
+  [(visible)]="accountFormVisible"
+  [loading]="accountFormLoading()"
+  (submitted)="submitAccountForm($event)"
+/>
